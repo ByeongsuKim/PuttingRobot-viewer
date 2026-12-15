@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나무 퍼팅 로봇 시뮬레이션</title>
-<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오는 조립 안내서이자 부품 카탈로그입니다.">
+<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오는 조립 안내서이자 부품 카탈로그입니다. 오른쪽 위에서 구동 방식 샘플 세 가지(NEMA 23 + 1:3 벨트 감속, NEMA 23 직결 백스윙 20도, NEMA 34 직결)를 바꿔 보며 모터 토크로 들 수 있는 백스윙과 부품 차이를 비교합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -48,10 +48,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tabs button{font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .bars{display:grid;gap:4px}
-.bars button{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;align-items:center;gap:8px;padding:0 8px;text-align:left;border-color:transparent}
+.bars button{display:grid;grid-template-columns:58px minmax(0,1fr) 64px;align-items:center;gap:8px;padding:0 8px;text-align:left;border-color:transparent}
 .bars button[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--accent)}
 .bars i{display:block;height:12px;border-radius:3px;background:var(--bar);opacity:.85}
 .bars button[aria-pressed=true] i{background:var(--accent);opacity:1}
+.bars span:first-child{white-space:nowrap}
 .bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 .res div{border-top:1px solid var(--line);padding-top:6px}
@@ -88,6 +89,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .extras li{border-top:1px solid var(--line);padding-top:6px}
 .note{font-size:13px;color:var(--mute);margin:0}
 .note code{font-size:12px}
+.samp{display:flex;gap:6px;margin-left:auto}
+.samp button{display:grid;justify-items:start;line-height:1.15;padding:4px 12px;text-align:left}
+.samp button b{font-size:15px}.samp button small{font-size:12px;color:inherit;opacity:.8}
+.samp button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px}
+.card h3{font-size:18px;margin:0 0 6px}
+.card p{margin:0 0 8px;font-size:15px}
+.badge{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.pc{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px;font-size:14px}
+.pc li::before{display:inline-block;width:1.3em;font-weight:700}
+.pc .pro::before{content:"+";color:#15803d}.pc .con::before{content:"−";color:var(--accent)}
+.lift{font-size:14px}.lift b{font-variant-numeric:tabular-nums}
+.card details{font-size:14px}.card summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.card .tbl td:first-child{white-space:normal;color:var(--mute);font-weight:600}
+.card .tbl td.on,.card .tbl th.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.warn{border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:12px}
+.bars button.over span:first-child::after{content:" ⚠";color:var(--accent)}
+.bars button.over i{background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.55) 4px 7px)}
 [hidden]{display:none!important}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}}
 </style>
@@ -98,12 +117,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <h1>나무 퍼팅 로봇</h1>
     <div class="seg tabs" id="sView"></div>
     <p id="lede">어깨·팔이 한 덩어리로 회전축 하나에 매달려 진자처럼 칩니다. 끌어서 돌리고, 휠로 확대하고, 부품을 클릭해 보세요.</p>
+    <div class="seg samp" id="sSample" role="group" aria-label="구동 방식 샘플"></div>
   </header>
   <section class="view" id="view">
     <canvas id="cv" aria-label="퍼팅 로봇 3D 장면. 부품을 클릭하면 정보가 나옵니다."></canvas>
     <div class="load" id="load">3D 라이브러리를 불러오는 중…</div>
     <div class="hud" id="hudPutt">
       <div class="red" id="phase">준비</div>
+      <div id="hSample"></div>
       <div>시간<b id="hT">0.00</b> s</div>
       <div>스윙 각도<b id="hQ">0.0</b>°</div>
       <div>공 이동<b id="hD">0.00</b> m</div>
@@ -135,6 +156,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     </div>
   </section>
   <aside>
+    <div class="card" id="sampCard"></div>
     <div id="pPutt">
       <div><h2>구동 방식</h2><div class="seg" id="sMode"></div></div>
       <div style="margin-top:18px"><h2>회전축 틸트</h2><div class="seg" id="sTilt"></div></div>
@@ -142,6 +164,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <div style="margin-top:18px">
         <h2>이번 퍼팅 결과 (괄호는 해석식 예상값)</h2>
         <div class="res" id="res"></div>
+        <div class="warn" id="warn" hidden></div>
       </div>
     </div>
     <div id="pBuild" hidden>
@@ -152,7 +175,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     </div>
     <div><h2>외형</h2><div class="seg" id="sLook"></div></div>
     <div><h2>카메라</h2><div class="seg" id="sCam"></div></div>
-    <p class="note">시뮬레이션: MuJoCo. 스팀프 10 그린, 34인치 퍼터, 라이각 70°, 홀 표시 3 m. 백스윙을 들어 올리는 동작은 보여 주기용 연출이고, 꼭대기부터가 시뮬레이션 결과입니다. 치수는 모델 기준(틸트 0°)이며, 외형 커버 재료는 제안입니다. 구입처는 쇼핑몰 검색 결과 링크입니다. 데이터는 <code>simulation/export_web.py</code>, 제작 단계와 부품은 <code>simulation/make_build_guide.py</code>로 만듭니다.</p>
+    <p class="note">시뮬레이션: MuJoCo. 스팀프 10 그린, 34인치 퍼터, 라이각 70°, 홀 표시 3 m. 백스윙을 들어 올리는 동작은 보여 주기용 연출이고, 꼭대기부터가 시뮬레이션 결과입니다. 치수는 모델 기준(틸트 0°)이며, 외형 커버 재료는 제안입니다. 구입처는 쇼핑몰 검색 결과와 일부 상품 페이지 링크입니다. 구동 방식 샘플 1·2·3 은 모터와 연결 방식만 다르고 진자는 같습니다. 데이터는 <code>simulation/export_web.py</code>, 제작 단계와 부품은 <code>simulation/make_build_guide.py</code>로 만듭니다.</p>
   </aside>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -169,13 +192,17 @@ if (!window.THREE || !D || !BD) {
 } else {
 $('load').remove();
 const RAISE = 1.0, HOLD = 0.3, TAIL = 0.8;
-const PART = Object.fromEntries(BD.parts.map(p => [p.id, p]));
-const NST = BD.stages.length;
+const ORDER = BD.order;
+let DV, B, PART;
+const NST = BD.drives[ORDER[0]].stages.length;
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem('puttbot') || '{}'); } catch (e) {}
-const st = Object.assign({ mode: 'release', tilt: '0', angle: 20, look: 'human', cam: 'three', speed: 1, stage: 1 }, saved);
+const st = Object.assign({ drive: ORDER[0], mode: 'release', tilt: '0', angle: 20, look: 'human', cam: 'three', speed: 1, stage: 1 }, saved);
+if (!D.drives[st.drive]) st.drive = ORDER[0];
+const useDrive = () => { DV = D.drives[st.drive]; B = BD.drives[st.drive]; PART = Object.fromEntries(B.parts.map(p => [p.id, p])); };
+useDrive();
 st.view = location.hash === '#build' ? 'build' : 'putt';
-if (!D.tilts[st.tilt]) st.tilt = '0';
+if (!DV.tilts[st.tilt]) st.tilt = '0';
 if (!D.angles.includes(st.angle)) st.angle = 20;
 if (!(st.stage >= 1 && st.stage <= NST)) st.stage = 1;
 const save = () => { try { const { view, ...rest } = st; localStorage.setItem('puttbot', JSON.stringify(rest)); } catch (e) {} };
@@ -250,18 +277,18 @@ let robot = null, swingRoot = null, ballRoot = null, meshes = [];
 const anchor = new THREE.Vector3(), axis = new THREE.Vector3();
 function build() {
   if (robot) { robot.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); scene.remove(robot); }
-  const T = D.tilts[st.tilt];
+  const T = DV.tilts[st.tilt];
   robot = new THREE.Group(); swingRoot = new THREE.Group(); ballRoot = new THREE.Group();
   swingRoot.matrixAutoUpdate = false;
   robot.add(swingRoot, ballRoot); meshes = [];
   for (const g of T.geoms) {
     const geo = geoOf(g); if (!geo) continue;
     const c = new THREE.Color().setRGB(g.rgba[0], g.rgba[1], g.rgba[2]).convertSRGBToLinear();
-    const mat = new THREE.MeshStandardMaterial({ color: c, roughness: g.shell ? 0.75 : 0.6, metalness: /shaft|head|axle|bearing|bolt|flange|encoder/.test(g.name) && !g.shell ? 0.6 : 0, transparent: g.rgba[3] < 1, opacity: g.rgba[3] });
+    const mat = new THREE.MeshStandardMaterial({ color: c, roughness: g.shell ? 0.75 : 0.6, metalness: /shaft|head|axle|bearing|bolt|flange|encoder|pulley|coupling|collar/.test(g.name) && !g.shell ? 0.6 : 0, transparent: g.rgba[3] < 1, opacity: g.rgba[3] });
     const m = new THREE.Mesh(geo, mat);
     m.position.fromArray(g.pos);
     m.quaternion.set(g.quat[1], g.quat[2], g.quat[3], g.quat[0]);
-    const pid = BD.geomPart[g.name];
+    const pid = B.geomPart[g.name];
     m.userData = { g, part: pid, stage: pid ? PART[pid].stage : 1, flat: g.name === 'target' || g.name === 'target_line' };
     m.castShadow = !m.userData.flat; m.receiveShadow = !m.userData.flat;
     meshes.push(m);
@@ -296,7 +323,7 @@ function applyVis() {
 let run = null, n = 0, impactF = 0, dur = 1, t = 0, playing = false;
 const F = 8;
 function pickRun() {
-  run = D.tilts[st.tilt].runs.find(r => r.mode === st.mode && r.angle === st.angle);
+  run = DV.tilts[st.tilt].runs.find(r => r.mode === st.mode && r.angle === st.angle);
   const f = run.frames; n = f.length / F;
   impactF = n - 1;
   for (let i = 0; i < n; i++) if (Math.hypot(f[i * F + 1] - f[1], f[i * F + 2] - f[2]) > 0.001) { impactF = i; break; }
@@ -377,9 +404,10 @@ const fmt = (x, d) => Number(x).toFixed(d);
 
 // ---------- 퍼팅 패널 ----------
 function drawBars() {
-  const runs = D.tilts[st.tilt].runs.filter(r => r.mode === st.mode);
-  const max = Math.max(...Object.values(D.tilts).flatMap(x => x.runs).filter(r => r.mode === st.mode).map(r => r.result.dist));
-  $('sAng').innerHTML = runs.map(r => `<button data-v="${r.angle}" aria-pressed="${r.angle === st.angle}"><span>${r.angle}°</span><i style="width:${(100 * r.result.dist / max).toFixed(1)}%"></i><span>${fmt(r.result.dist, 2)} m</span></button>`).join('');
+  const runs = DV.tilts[st.tilt].runs.filter(r => r.mode === st.mode);
+  const max = Math.max(...Object.values(D.drives).flatMap(d => Object.values(d.tilts)).flatMap(x => x.runs).filter(r => r.mode === st.mode).map(r => r.result.dist));
+  const lift = DV.tilts[st.tilt].est.lift;
+  $('sAng').innerHTML = runs.map(r => `<button data-v="${r.angle}" class="${r.angle > lift ? 'over' : ''}" aria-pressed="${r.angle === st.angle}" ${r.angle > lift ? `title="이 샘플의 모터로는 약 ${Math.floor(lift)}°까지만 들 수 있습니다"` : ''}><span>${r.angle}°</span><i style="width:${(100 * r.result.dist / max).toFixed(1)}%"></i><span>${fmt(r.result.dist, 2)} m</span></button>`).join('');
 }
 $('sAng').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -395,6 +423,24 @@ function drawRes() {
   ];
   if (st.mode === 'motor') cells.push(['', '최대 모터 토크', fmt(r.peak, 2), 'N·m', '']);
   $('res').innerHTML = cells.map(([c, l, v, u, e]) => `<div class="${c}"><small>${l}</small><b>${v}</b> ${u}${e ? `<em>(${e})</em>` : ''}</div>`).join('');
+  const lift = DV.tilts[st.tilt].est.lift, over = st.angle > lift, smp = BD.samples[st.drive];
+  $('warn').hidden = !over;
+  if (over) $('warn').innerHTML = `<b>${esc(smp.label)}의 모터(회전축 ${fmt(DV.tau, 1)} N·m)로는 백스윙 약 ${Math.floor(lift)}°까지만 들어 올릴 수 있습니다.</b> ` +
+    (st.mode === 'motor' ? '이 각도에서는 꼭대기에서 진자가 처져 결과가 예상값과 달라집니다. 실제로는 만들 수 없는 경우입니다.'
+      : '중력 릴리스 결과 자체는 맞지만, 이 각도로는 손으로 들어 걸쇠에 걸어야 합니다.');
+  drawCard();
+}
+function drawCard() {
+  const smp = BD.samples[st.drive], lift = DV.tilts[st.tilt].est.lift;
+  const liftTxt = lift >= 35 ? '35° 이상' : `약 ${Math.floor(lift)}°`;
+  const cmp = BD.compare, col = ORDER.indexOf(st.drive) + 1;
+  $('sampCard').innerHTML = `<h2>구동 방식 (오른쪽 위에서 바꾸기)</h2><h3>${esc(smp.label)} · ${esc(smp.title)}<span class="badge">${esc(smp.badge)}</span></h3>
+    <p>${esc(smp.summary)}</p>
+    <ul class="pc">${smp.pros.map(x => `<li class="pro">${esc(x)}</li>`).join('')}${smp.cons.map(x => `<li class="con">${esc(x)}</li>`).join('')}</ul>
+    <p class="lift">모터로 들 수 있는 백스윙: <b>${liftTxt}</b> (틸트 ${st.tilt}°, 필요 토크 ${fmt(DV.tilts[st.tilt].est.mgl, 1)} N·m × sin 각도, 회전축 최대 ${fmt(DV.tau, 1)} N·m)</p>
+    <details><summary>세 샘플 다른 점 비교</summary><div class="tbl"><table><thead><tr>${cmp.head.map((h, i) => `<th class="${i === col ? 'on' : ''}">${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${cmp.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === col ? 'on' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+  $('hSample').textContent = `${smp.label} · ${smp.title}`;
 }
 function restart() {
   pickRun(); drawBars(); drawRes();
@@ -406,9 +452,9 @@ function restart() {
 const buyLinks = x => (x.buy || []).map(b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.shop)}</a>`).join('');
 $('nSteps').textContent = `완성까지 ${NST}단계`;
 function drawStage() {
-  const s = BD.stages[st.stage - 1];
-  $('steps').innerHTML = BD.stages.map(x => `<li><button data-v="${x.n}" class="${x.n < st.stage ? 'done' : ''}" aria-pressed="${x.n === st.stage}"><span>${x.n}</span>${esc(x.title)}</button></li>`).join('');
-  const ps = BD.parts.filter(p => p.stage === s.n);
+  const s = B.stages[st.stage - 1];
+  $('steps').innerHTML = B.stages.map(x => `<li><button data-v="${x.n}" class="${x.n < st.stage ? 'done' : ''}" aria-pressed="${x.n === st.stage}"><span>${x.n}</span>${esc(x.title)}</button></li>`).join('');
+  const ps = B.parts.filter(p => p.stage === s.n);
   const fig = s.image ? `<a class="fig" href="${esc(s.image.src)}" target="_blank" rel="noopener"><img src="${esc(s.image.src)}" alt="${esc(s.image.alt)}"><span>배선도 크게 보기</span></a>` : '';
   const tbl = s.table ? `<h2>핀 배치</h2><div class="tbl"><table><thead><tr>${s.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   const ext = s.extras && s.extras.length ? `<h2>모델에 없는 부품 (구입처 검색)</h2><ul class="extras">${s.extras.map(x => `<li>${esc(x.name)}<div class="buy">${buyLinks(x)}</div></li>`).join('')}</ul>` : '';
@@ -438,8 +484,8 @@ $('next').onclick = () => goStage(st.stage + 1);
 function showPart(pid, mesh) {
   const p = PART[pid]; if (!p) return;
   selPart = pid;
-  const g = mesh ? mesh.userData.g : D.tilts[st.tilt].geoms.find(x => p.geoms.includes(x.name));
-  $('infoKind').textContent = `${p.kind} · ${p.stage}단계 ${BD.stages[p.stage - 1].title}`;
+  const g = mesh ? mesh.userData.g : DV.tilts[st.tilt].geoms.find(x => p.geoms.includes(x.name));
+  $('infoKind').textContent = `${p.kind} · ${p.stage}단계 ${B.stages[p.stage - 1].title}`;
   $('infoName').textContent = p.name;
   $('infoSpec').textContent = p.spec;
   $('infoSize').textContent = p.size;
@@ -448,7 +494,8 @@ function showPart(pid, mesh) {
   $('infoNote').textContent = p.note;
   const hasBuy = !!(p.buy && p.buy.length);
   $('infoBuyT').hidden = $('infoBuy').hidden = !hasBuy;
-  $('infoBuy').innerHTML = hasBuy ? buyLinks(p) + `<small>‘${esc(p.buyKeyword)}’ 검색 결과로 연결됩니다. 규격을 확인하고 고르세요.</small>` : '';
+  const prod = hasBuy && p.buy.some(b => b.product);
+  $('infoBuy').innerHTML = hasBuy ? buyLinks(p) + `<small>${prod ? '‘(상품)’ 은 웹 검색으로 찾은 상품 페이지이고, 나머지는 ' : ''}‘${esc(p.buyKeyword)}’ 검색 결과로 연결됩니다. 규격을 확인하고 고르세요.</small>` : '';
   $('infoHint').hidden = !(p.kind.startsWith('외형') && st.look === 'human');
   $('infoGo').textContent = st.view === 'build' && st.stage === p.stage ? '이 단계 보는 중' : `${p.stage}단계 제작 화면 보기`;
   $('infoGo').disabled = st.view === 'build' && st.stage === p.stage;
@@ -486,7 +533,15 @@ function setView(v) {
 }
 seg($('sView'), [['putt', '퍼팅 시뮬레이션'], ['build', '제작 단계']], 'view', () => setView(st.view));
 seg($('sMode'), [['release', '중력 릴리스'], ['motor', '모터 구동']], 'mode', restart);
-seg($('sTilt'), Object.keys(D.tilts).map(k => [k, k + '°']), 'tilt', () => { build(); restart(); if (selPart) showPart(selPart, null); });
+seg($('sTilt'), Object.keys(DV.tilts).map(k => [k, k + '°']), 'tilt', () => { build(); restart(); if (selPart) showPart(selPart, null); });
+const SHORT = { belt3: '벨트 1:3', direct: '직결 20°', nema34: 'NEMA 34' };
+seg($('sSample'), ORDER.map(k => [k, `<b>${esc(BD.samples[k].label)}</b><small>${esc(SHORT[k] || BD.samples[k].title)}</small>`]), 'drive', () => {
+  useDrive(); build();
+  if (selPart && !PART[selPart]) hidePart();
+  if (st.view === 'build') { drawStage(); drawCard(); } else restart();
+  if (selPart) showPart(selPart, null);
+});
+for (const b of $('sSample').children) b.title = BD.samples[b.dataset.v].title;
 seg($('sLook'), [['human', '사람 모습'], ['ghost', '반투명'], ['bare', '나무 기구만']], 'look', () => { applyVis(); if (selPart) showPart(selPart, null); });
 seg($('sCam'), Object.entries(CAMS).map(([k, c]) => [k, c.label]), 'cam', setCam);
 seg($('spd'), [[0.25, '¼×'], [0.5, '½×'], [1, '1×']], 'speed', () => {});
@@ -509,7 +564,7 @@ const ro = new ResizeObserver(() => {
 });
 ro.observe(view);
 
-build(); setCam(); pickRun(); setView(st.view);
+build(); setCam(); pickRun(); drawCard(); setView(st.view);
 if (st.view === 'putt' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
   playing = false; $('pp').textContent = '재생';
   t = RAISE + HOLD + (impactF + 10) / D.fps; pose(t);
