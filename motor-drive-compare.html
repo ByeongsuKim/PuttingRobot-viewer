@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모터 구동 방식 비교</title>
+<meta name="claude:search" content="골프 퍼팅 로봇의 스윙 모터 구동 방식 세 가지(벨트 감속 1:3, NEMA 34 직결, NEMA 23 직결 백스윙 20도 제한)를 애니메이션과 물리 시뮬레이션으로 비교하는 페이지입니다. 목표 백스윙, 중력 릴리스 또는 모터 구동, 템포를 바꾸면 세 진자가 동시에 들어 올려지고 공을 쳐서 굴러간 거리와 필요한 토크를 보여 줍니다. 아래에는 백스윙별 거리 그래프와 비용·부품 비교표가 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23292e);--card:light-dark(#ffffff,#1c2125);
+--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a535b,#a3adb5);--line:light-dark(#b9c2c9,#3a4248);
+--red:#e8251a;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a383,#00a888);
+--wood:light-dark(#c9a074,#9c7a55);--wood2:light-dark(#a87d52,#7d5f40);--metal:light-dark(#7d8890,#8b959c);--metal2:light-dark(#4e575e,#5d666d);
+--ground:light-dark(#e9edf0,#20262a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans KR",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.01em}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+h3{font-size:19px}
+p{margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--panel)}
+.lead{font-size:17px;max-width:70ch;margin-top:12px}
+.lead b{color:var(--red)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;margin-top:22px}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ctl output{color:var(--ink);font-weight:600}
+input[type=range]{width:min(240px,70vw);height:44px;accent-color:var(--red)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chk{display:flex!important;grid-auto-flow:column;align-items:center;gap:8px!important;min-height:44px;color:var(--ink)!important}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+#tempoBox[hidden]{display:none}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.card header{display:flex;gap:10px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.card small{display:block;color:var(--mute);font-size:13px}
+canvas{width:100%;display:block;border-radius:8px;background:var(--ground)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mute)}
+.read b{display:block;font-size:20px;color:var(--ink);font-family:"Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.st{font-size:14px;font-weight:600;min-height:22px}
+.st.bad{color:var(--red)}
+.tq{font-size:13px;color:var(--mute)}
+.tq .bar{position:relative;height:12px;border-radius:6px;background:var(--panel);margin-top:4px}
+.tq .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--ink)}
+.tq .fill.bad{background:var(--red)}
+.tq .lim{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--red);border-radius:2px}
+.res{display:grid;gap:12px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center}
+.row .name{font-size:15px;font-weight:600}
+.row .track{position:relative;height:28px;background:var(--panel);border-radius:4px}
+.row .b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.row .v{position:absolute;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600;white-space:nowrap;padding-left:8px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:"Inter Tight",sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:18px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chart{position:relative}
+.chart svg{width:100%;height:320px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:18px;height:3px;border-radius:2px;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none;min-width:150px}
+.tip div{display:flex;justify-content:space-between;gap:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Inter Tight","Noto Sans KR",sans-serif;font-size:16px}
+tbody th{color:var(--mute);font-weight:500;width:9em}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:900px){.how{grid-template-columns:minmax(0,1fr)}}
+.how article{border-top:4px solid;padding-top:12px}
+.how ol{margin:8px 0 0;padding-left:20px}
+.how li{margin-bottom:6px}
+.note{font-size:14px;color:var(--mute);margin-top:14px;max-width:80ch}
+.note li{margin-bottom:4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack th,.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack tbody th{width:auto;padding-inline-start:0;font-weight:700;color:var(--ink)}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top">
+<div class="wrap">
+  <h1>모터 구동 방식 비교</h1>
+  <p class="lead">진자를 백스윙에 붙잡아 두려면 <b>8.2 N·m × sin(백스윙)</b>의 토크가 필요합니다. 35°면 4.7 N·m라서 3.0 N·m NEMA 23 모터를 직결하면 약 21°에서 멈춥니다. 세 방식이 같은 진자를 들어 올려 공을 치는 모습을 나란히 봅니다.</p>
+
+  <div class="ctl">
+    <label for="ang">목표 백스윙 <output id="angOut">30°</output>
+      <input type="range" id="ang" min="10" max="35" step="1" value="30"></label>
+    <div><div style="font-size:14px;color:var(--mute);margin-bottom:4px">스윙 방식</div>
+      <div class="seg" role="group" aria-label="스윙 방식">
+        <button type="button" id="mG" aria-pressed="true">중력 릴리스</button>
+        <button type="button" id="mM" aria-pressed="false">모터 구동</button>
+      </div></div>
+    <label for="tempo" id="tempoBox" hidden>꼭대기→임팩트 <output id="tempoOut">0.40초</output>
+      <input type="range" id="tempo" min="0.30" max="0.46" step="0.01" value="0.40"></label>
+    <label for="speed">재생 속도
+      <select id="speed"><option value="1">1배</option><option value="0.5" selected>0.5배</option><option value="0.25">0.25배</option></select></label>
+    <label class="chk" for="det"><input type="checkbox" id="det"> 꺼진 모터의 걸림 토크 반영 (어림값)</label>
+    <button type="button" id="play">일시정지</button>
+    <button type="button" id="again">처음부터</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>이 설정에서 공이 굴러가는 거리</h2>
+  <p class="note" id="resNote" style="margin-top:0"></p>
+  <div class="res" id="res"></div>
+
+  <div class="grid2">
+    <div>
+      <h3>목표 백스윙별 거리</h3>
+      <div class="legend" id="legend"></div>
+      <div class="chart" id="chartBox"><svg id="chart" role="img" aria-label="목표 백스윙에 따른 공 이동 거리 그래프"></svg><div class="tip" id="tip"></div></div>
+      <p class="note">NEMA 23 직결은 20°에서 더 올라가지 않아 선이 평평해집니다. 벨트 감속과 NEMA 34는 진자가 같아서 중력 릴리스에서는 선이 겹칩니다.</p>
+    </div>
+    <div>
+      <h3>필요한 토크와 각 방식의 한계</h3>
+      <div class="res" id="tqRows"></div>
+      <p class="note" id="tqNote"></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band top">
+<div class="wrap">
+  <h2>세 방식 한눈에 비교</h2>
+  <div class="scroll" style="margin-top:14px">
+  <table class="stack">
+    <thead><tr><th>항목</th><th>벨트 감속 1:3</th><th>NEMA 34 직결</th><th>NEMA 23 직결 · 20° 제한</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+  </div>
+  <p class="note">비용은 모터 세트, 연결 부품, 승압 컨버터를 더한 어림값입니다(docs/NEMA23_모터세트_틸트_축유닛_구입목록.xlsx 기준). 실시간 시세가 아닙니다.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>만드는 방법</h2>
+  <div class="how" id="how"></div>
+  <h3 style="margin-top:28px">계산에 쓴 값과 가정</h3>
+  <ul class="note">
+    <li>진자 값은 docs/03 모델 값입니다: 붙잡는 토크 m·g·l = 8.2 N·m, 회전축 관성 0.756 kg·m², 축에서 페이스까지 1.217 m, 관절 감쇠 0.004, 건마찰 0.003 N·m, 틸트 0°.</li>
+    <li>공 속도 = 헤드 속도 × (1 + 반발계수 0.75) ÷ (1 + 45.93 g ÷ 유효 질량 0.51 kg). 거리는 미끄럼 마찰 0.4로 미끄러지다 출발 속도의 5/7에서 구르기 시작해, 스팀프 10 그린의 구름 감속으로 멈출 때까지입니다.</li>
+    <li>회전축 최대 토크: 벨트 3.0 × 3 × 효율 0.9 = 8.1 N·m, NEMA 34 8.5 N·m, NEMA 23 직결 3.0 N·m.</li>
+    <li>모터 구동은 기준 궤적 q = θ·cos(ωt)를 따라가며, 토크가 한계를 넘으면 잘립니다. 모터 회전자 관성은 넣지 않았습니다(진자 관성의 1% 미만).</li>
+    <li>걸림 토크(어림값, 체크하면 반영): 전원이 꺼진 NEMA 23 약 0.07 N·m, NEMA 34 약 0.25 N·m. 벨트로 감속하면 회전축에서는 3배(0.21 N·m)로 느껴집니다. 중력 릴리스에서만 마찰로 더합니다.</li>
+  </ul>
+</div>
+</section>
+
+<span id="cv" style="display:none"></span>
+<script>
+{
+const MGL=8.2,I=0.756,L=1.217,C=0.004,FR=0.003,MB=0.04593,ME=0.51,E=0.75,MU=0.4,G=9.81,AR=1.83**2/(2*10*0.3048),DEG=Math.PI/180;
+const OPT=[
+ {id:'belt',name:'벨트 감속 1:3',sub:'NEMA 23 3.0 N·m + HTD 5M 20T:60T',tau:8.1,ratio:3,lim:null,det:0.21,col:'--s1',size:57,cost:'약 14만~30만 원',
+  steps:['NEMA 23 폐루프 모터(3.0 N·m)를 회전축 아래에 따로 고정합니다.','모터에 20T, 회전축에 60T HTD 5M 풀리를 달고 15 mm 벨트로 잇습니다.','모터 고정판의 긴 구멍으로 벨트 장력을 맞춥니다.','드라이버 전원은 20V → 36V 승압 컨버터로 만듭니다.']},
+ {id:'n34',name:'NEMA 34 직결',sub:'NEMA 34 8.5 N·m',tau:8.5,ratio:1,lim:null,det:0.25,col:'--s2',size:86,cost:'약 21만~42만 원',
+  steps:['NEMA 34 폐루프 모터(8.5~9 N·m)를 회전축 뒤에 일직선으로 놓습니다.','14 ↔ 8 mm 커플링으로 모터축과 회전축을 바로 잇습니다.','모터가 3~4 kg이라 받침판과 모터 고정판을 두껍게 합니다.','드라이버 전원은 20V → 48V 승압(200 W 이상)이 필요하고, 65 W 보조배터리는 꺼질 수 있어 100 W급이나 콘센트 전원을 권장합니다.']},
+ {id:'d20',name:'NEMA 23 직결 · 20° 제한',sub:'NEMA 23 3.0 N·m 직결',tau:3.0,ratio:1,lim:20,det:0.07,col:'--s3',size:57,cost:'약 12만~26만 원',
+  steps:['NEMA 23 폐루프 모터(3.0 N·m)를 회전축 뒤에 일직선으로 놓습니다.','8 ↔ 8 mm 무백래시 커플링으로 바로 잇습니다.','프로그램에서 백스윙을 20°까지로 막습니다. 20°에서 2.8 N·m가 필요해 여유가 약 7%뿐입니다.','드라이버 전원은 20V → 36V 승압 컨버터로 만듭니다.']},
+];
+const $=id=>document.getElementById(id);
+const st={ang:30,mode:'g',T:0.40,speed:0.5,det:false,play:!matchMedia('(prefers-reduced-motion: reduce)').matches};
+
+const reach=o=>Math.min(st.ang,o.lim??90,Math.asin(Math.min(1,o.tau/MGL))/DEG);
+const ballDist=vb=>{const vr=vb*5/7;return (vb*vb-vr*vr)/(2*MU*G)+vr*vr/(2*AR)};
+const sgn=x=>x>0?1:x<0?-1:0;
+
+/* one dynamics step for the strike phase; returns torque request */
+function strikeAcc(o,s,t){
+  let req=0,tau=0,fr=FR;
+  if(st.mode==='g'){fr+=st.det?o.det:0}
+  else{
+    const Om=Math.PI/(2*st.T),a=s.th0,tt=Math.min(t,st.T);
+    const q=a*Math.cos(Om*tt),qd=t<st.T?-a*Om*Math.sin(Om*tt):-a*Om,qdd=t<st.T?-a*Om*Om*Math.cos(Om*tt):0;
+    const qq=t<st.T?q:-a*Om*(t-st.T);
+    req=I*qdd+MGL*Math.sin(qq)+C*qd+I*(400*(qq-s.th)+40*(qd-s.w));
+    tau=Math.max(-o.tau,Math.min(o.tau,req));
+  }
+  const g=-MGL*Math.sin(s.th)-C*s.w;
+  let net=g+tau;
+  if(Math.abs(s.w)>1e-6) net-=fr*sgn(s.w); else if(Math.abs(net)<=fr) net=0; else net-=fr*sgn(net);
+  return {acc:net/I,req};
+}
+
+function simulate(o,angTarget){
+  const th0=Math.min(angTarget,o.lim??90,Math.asin(Math.min(1,o.tau/MGL))/DEG)*DEG;
+  const s={th:th0,w:0,th0};let t=0,peak=MGL*Math.sin(th0);const dt=5e-4;
+  while(t<3){
+    const {acc,req}=strikeAcc(o,s,t);
+    if(st.mode==='m')peak=Math.max(peak,Math.abs(req));
+    const prev=s.th;s.w+=acc*dt;s.th+=s.w*dt;t+=dt;
+    if(prev>0&&s.th<=0){const vh=Math.abs(s.w)*L,vb=vh*(1+E)/(1+MB/ME);return {ang:th0/DEG,vh,vb,dist:ballDist(vb),t,peak,sat:peak>o.tau+1e-9}}
+  }
+  return {ang:th0/DEG,vh:0,vb:0,dist:0,t,peak,sat:true};
+}
+
+/* ---------- cards ---------- */
+$('cards').innerHTML=OPT.map(o=>`<article class="card" id="c-${o.id}">
+ <header><span class="dot" style="background:var(${o.col})"></span><div><h3>${o.name}</h3><small>${o.sub}</small></div></header>
+ <canvas id="cv-${o.id}" aria-label="${o.name} 애니메이션"></canvas>
+ <div class="st" id="st-${o.id}"></div>
+ <div class="tq">토크 <span id="tq-${o.id}"></span><div class="bar"><div class="fill" id="tf-${o.id}"></div><div class="lim" style="left:calc(${o.tau/10*100}% - 1px)" title="한계 ${o.tau} N·m"></div></div></div>
+ <div class="read"><div>백스윙<b id="ra-${o.id}">0.0°</b></div><div>헤드 속도<b id="rv-${o.id}">–</b></div><div>공 거리<b id="rd-${o.id}">–</b></div></div>
+</article>`).join('');
+
+const sims=OPT.map(o=>({o,cv:$('cv-'+o.id),ph:'lift',th:0,w:0,ref:0,t:0,pt:0,tq:0,req:0,ball:null,res:null,stall:0}));
+function reset(){for(const s of sims){Object.assign(s,{ph:'lift',th:0,w:0,ref:0,t:0,pt:0,tq:0,req:0,ball:null,res:null,stall:0});s.goal=reach(s.o)*DEG}}
+
+const MAXD=9;
+function step(s,dt){
+  const o=s.o;s.pt+=dt;
+  if(s.ph==='lift'||s.ph==='hold'){
+    if(s.ph==='lift'){s.ref=Math.min(s.goal,s.ref+25*DEG*dt)}
+    const e=s.ref-s.th,req=MGL*Math.sin(s.th)+C*s.w+I*(120*e-25*s.w);
+    s.req=req;s.tq=Math.max(-o.tau,Math.min(o.tau,req));
+    const acc=(s.tq-MGL*Math.sin(s.th)-C*s.w)/I;s.w+=acc*dt;s.th+=s.w*dt;
+    if(s.ph==='lift'&&s.ref>=s.goal){if(Math.abs(s.goal-s.th)<0.2*DEG||(s.stall+=dt)>1){s.ph='hold';s.pt=0}}
+    else if(s.ph==='hold'&&s.pt>0.7){s.ph='strike';s.pt=0;s.th0=s.th;s.w=0}
+  }else if(s.ph==='strike'){
+    const {acc,req}=strikeAcc(o,s,s.pt);
+    s.req=st.mode==='m'?req:0;s.tq=st.mode==='m'?Math.max(-o.tau,Math.min(o.tau,req)):0;
+    const prev=s.th;s.w+=acc*dt;s.th+=s.w*dt;
+    if(prev>0&&s.th<=0){const vh=Math.abs(s.w)*L,vb=vh*(1+E)/(1+MB/ME);s.res={vh,vb,dist:ballDist(vb)};s.ball={x:0,v:vb,vr:vb*5/7};s.ph='follow';s.pt=0}
+  }else{
+    s.tq=0;s.req=0;
+    const acc=(-MGL*Math.sin(s.th)-1.2*s.w)/I;s.w+=acc*dt;s.th+=s.w*dt;
+    const b=s.ball;if(b&&b.v>0){const a=b.v>b.vr?MU*G:AR;b.v=Math.max(0,b.v-a*dt);b.x+=b.v*dt}
+    if(s.ph==='follow'&&b&&b.v===0)s.ph='done';
+  }
+}
+
+function css(){const el=$('cv'),cs=n=>{el.style.color=`var(${n})`;return getComputedStyle(el).color};
+ const r={};for(const n of['--ink','--mute','--wood','--wood2','--metal','--metal2','--red','--panel','--card','--line','--s1','--s2','--s3','--bg'])r[n]=cs(n);return r}
+
+function drawPend(s,c){
+  const cv=s.cv,ctx=cv.getContext('2d'),W=cv.width,H=cv.height,dpr=window.devicePixelRatio||1;
+  ctx.clearRect(0,0,W,H);
+  const gy=H*0.70,ay=H*0.10,sc=(gy-ay)/(L+0.02),ax=W*0.46;
+  /* ground + base */
+  ctx.fillStyle=c['--line'];ctx.fillRect(0,gy,W,2*dpr);
+  ctx.fillStyle=c['--wood2'];ctx.fillRect(ax-0.35*sc,gy-0.018*sc,0.7*sc,0.018*sc);
+  ctx.fillStyle=c['--wood'];ctx.fillRect(ax-0.045*sc,ay+0.03*sc,0.09*sc,gy-ay-0.05*sc);
+  ctx.fillStyle=c['--wood2'];ctx.fillRect(ax+0.02*sc,ay+0.03*sc,0.025*sc,gy-ay-0.05*sc);
+  /* pendulum */
+  ctx.save();ctx.translate(ax,ay);ctx.rotate(s.th);ctx.scale(sc,sc);ctx.lineJoin='round';
+  ctx.fillStyle=c['--wood'];ctx.strokeStyle=c['--wood2'];ctx.lineWidth=0.006;
+  const poly=(pts)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.stroke()};
+  poly([[-0.2,-0.02],[0.2,-0.02],[0.2,0.02],[-0.2,0.02]]);
+  poly([[-0.175,0.0],[-0.145,0.0],[-0.025,0.5],[-0.055,0.5]]);
+  poly([[0.175,0.0],[0.145,0.0],[0.025,0.5],[0.055,0.5]]);
+  poly([[-0.105,0.29],[0.105,0.29],[0.1,0.31],[-0.1,0.31]]);
+  ctx.fillStyle=c['--metal2'];ctx.fillRect(-0.012,0.44,0.024,0.30);
+  ctx.strokeStyle=c['--metal'];ctx.lineWidth=0.009;ctx.beginPath();ctx.moveTo(0,0.7);ctx.lineTo(0,L-0.02);ctx.stroke();
+  ctx.fillStyle=c['--wood'];ctx.strokeStyle=c['--wood2'];ctx.lineWidth=0.006;poly([[-0.045,0.49],[0.045,0.49],[0.045,0.59],[-0.045,0.59]]);
+  ctx.fillStyle=c['--metal2'];ctx.beginPath();ctx.roundRect(-0.055,L-0.028,0.105,0.026,0.006);ctx.fill();
+  ctx.fillStyle=c['--metal'];ctx.fillRect(0.046,L-0.028,0.006,0.026);
+  ctx.restore();
+  /* axis hub */
+  ctx.fillStyle=c['--metal2'];ctx.beginPath();ctx.arc(ax,ay,0.022*sc,0,7);ctx.fill();
+  ctx.fillStyle=c['--metal'];ctx.beginPath();ctx.arc(ax,ay,0.009*sc,0,7);ctx.fill();
+  /* ball */
+  const r=Math.max(4*dpr,0.02135*sc),bx0=ax+0.052*sc+0.002*sc+r;
+  const bx=bx0+(s.ball?s.ball.x*sc:0);
+  if(bx<W+r){ctx.fillStyle=c['--card'];ctx.strokeStyle=c['--mute'];ctx.lineWidth=1.2*dpr;ctx.beginPath();ctx.arc(bx,gy-r,r,0,7);ctx.fill();ctx.stroke()}
+  /* motor inset */
+  drawInset(ctx,s,c,W*0.83,H*0.17,Math.min(W*0.15,H*0.14),dpr);
+  /* distance strip */
+  const sy=H*0.86,x0=W*0.06,x1=W*0.94,k=(x1-x0)/MAXD;
+  ctx.strokeStyle=c['--line'];ctx.lineWidth=2*dpr;ctx.beginPath();ctx.moveTo(x0,sy);ctx.lineTo(x1,sy);ctx.stroke();
+  ctx.fillStyle=c['--mute'];ctx.font=`${12*dpr}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let m=0;m<=MAXD;m++){const x=x0+m*k;ctx.fillRect(x-dpr/2,sy-4*dpr,dpr,8*dpr);if(m%3===0)ctx.fillText(m+' m',x,sy+7*dpr)}
+  const d=s.ball?Math.min(s.ball.x,MAXD):0;
+  ctx.fillStyle=c[s.o.col];ctx.beginPath();ctx.arc(x0+d*k,sy,5*dpr,0,7);ctx.fill();
+  if(s.ph==='done'){ctx.fillStyle=c['--ink'];ctx.textBaseline='bottom';ctx.font=`600 ${13*dpr}px Inter,sans-serif`;ctx.textAlign=d>MAXD*0.8?'right':'left';ctx.fillText(s.ball.x.toFixed(2)+' m',x0+d*k+(d>MAXD*0.8?-8:8)*dpr,sy-6*dpr)}
+}
+
+function drawInset(ctx,s,c,cx,cy,R,dpr){
+  ctx.save();ctx.fillStyle=c['--card'];ctx.strokeStyle=c['--line'];ctx.lineWidth=1.5*dpr;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();ctx.stroke();ctx.clip();
+  const spoke=(x,y,rr,a,n)=>{ctx.strokeStyle=c['--metal2'];ctx.lineWidth=2*dpr;for(let i=0;i<n;i++){const b=a+i*2*Math.PI/n;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(b)*rr*0.8,y-Math.cos(b)*rr*0.8);ctx.stroke()}
+    ctx.fillStyle=c['--red'];ctx.beginPath();ctx.arc(x+Math.sin(a)*rr*0.8,y-Math.cos(a)*rr*0.8,2.5*dpr,0,7);ctx.fill()};
+  const o=s.o;
+  if(o.ratio>1){
+    const bx=cx-R*0.18,by=cy-R*0.2,br=R*0.48,mx=cx+R*0.38,my=cy+R*0.42,mr=br/3;
+    ctx.fillStyle=c['--metal'];ctx.fillRect(mx-mr*2.2,my-mr*2.2,mr*4.4,mr*4.4);
+    const ang=Math.atan2(my-by,mx-bx),pa=ang+Math.PI/2;
+    ctx.strokeStyle=c['--ink'];ctx.lineWidth=3*dpr;ctx.beginPath();
+    ctx.moveTo(bx+Math.cos(pa)*br,by+Math.sin(pa)*br);ctx.lineTo(mx+Math.cos(pa)*mr,my+Math.sin(pa)*mr);
+    ctx.moveTo(bx-Math.cos(pa)*br,by-Math.sin(pa)*br);ctx.lineTo(mx-Math.cos(pa)*mr,my-Math.sin(pa)*mr);ctx.stroke();
+    for(const [x,y,rr] of [[bx,by,br],[mx,my,mr]]){ctx.fillStyle=c['--panel'];ctx.strokeStyle=c['--ink'];ctx.lineWidth=3*dpr;ctx.beginPath();ctx.arc(x,y,rr,0,7);ctx.fill();ctx.stroke()}
+    spoke(bx,by,br,s.th,4);spoke(mx,my,mr,s.th*3,3);
+    ctx.fillStyle=c['--ink'];ctx.font=`600 ${11*dpr}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('60T',bx,by+br*0.45);ctx.fillText('20T',mx-mr*2.6,my-mr*0.2);
+  }else{
+    const half=R*0.55*o.size/86;
+    ctx.fillStyle=c['--metal'];ctx.fillRect(cx-half,cy-half,2*half,2*half);
+    ctx.fillStyle=c['--metal2'];for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ctx.beginPath();ctx.arc(cx+dx*half*0.78,cy+dy*half*0.78,2.5*dpr,0,7);ctx.fill()}
+    ctx.fillStyle=c['--panel'];ctx.beginPath();ctx.arc(cx,cy,half*0.45,0,7);ctx.fill();
+    spoke(cx,cy,half*0.45,s.th,1);
+    ctx.fillStyle=c['--ink'];ctx.font=`600 ${11*dpr}px Inter,sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText(o.size===86?'NEMA 34':'NEMA 23',cx,cy+R*0.62);
+  }
+  ctx.restore();
+}
+
+const PH={lift:'들어 올리는 중',hold:'붙잡는 중',strike:'스윙',follow:'공이 굴러가는 중',done:'멈춤'};
+function ui(s){
+  const o=s.o,id=o.id,lim=o.lim&&st.ang>o.lim;
+  let t=PH[s.ph];
+  if(s.ph==='lift'&&Math.abs(s.req)>o.tau)t='토크 한계: 더 올라가지 않음';
+  if((s.ph==='hold'||s.ph==='lift')&&lim)t+=` · ${o.lim}° 제한`;
+  if(s.ph==='strike'&&st.mode==='m'&&Math.abs(s.req)>o.tau)t='토크 부족: 궤적을 못 따라감';
+  const e=$('st-'+id);e.textContent=t;e.className='st'+((t.includes('한계')||t.includes('부족'))?' bad':'');
+  const rq=Math.abs(s.req),f=$('tf-'+id);
+  $('tq-'+id).textContent=`${rq.toFixed(1)} / 한계 ${o.tau.toFixed(1)} N·m`;
+  f.style.width=Math.min(100,rq/10*100)+'%';f.className='fill'+(rq>o.tau+1e-6?' bad':'');
+  $('ra-'+id).textContent=(Math.max(0,s.th)/DEG).toFixed(1)+'°';
+  $('rv-'+id).textContent=s.res?s.res.vh.toFixed(2)+' m/s':'–';
+  $('rd-'+id).textContent=s.ball?s.ball.x.toFixed(2)+' m':'–';
+}
+
+function size(){for(const s of sims){const w=s.cv.clientWidth,dpr=window.devicePixelRatio||1;s.cv.width=Math.round(w*dpr);s.cv.height=Math.round(w*0.95*dpr)}}
+const ro=new ResizeObserver(()=>{size();frame(0)});ro.observe($('cards'));
+
+let last=0,waitDone=0;
+function frame(dtReal){
+  const c=css();
+  if(dtReal>0){
+    let left=Math.min(dtReal,0.05)*st.speed;
+    while(left>0){const h=Math.min(5e-4,left);for(const s of sims)step(s,h);left-=h}
+    if(sims.every(s=>s.ph==='done')){waitDone+=dtReal;if(waitDone>1.8){waitDone=0;reset()}}
+  }
+  for(const s of sims){drawPend(s,c);ui(s)}
+}
+function loop(ts){const dt=last?(ts-last)/1000:0;last=ts;if(st.play)frame(dt);requestAnimationFrame(loop)}
+
+/* ---------- results ---------- */
+function results(){
+  const R=OPT.map(o=>({o,r:simulate(o,st.ang)})),mx=Math.max(MAXD,...R.map(x=>x.r.dist));
+  $('res').innerHTML=R.map(({o,r})=>`<div class="row"><div class="name">${o.name}</div><div class="track"><div class="b" style="width:${r.dist/mx*100}%;background:var(${o.col})"></div><span class="v" style="left:${Math.min(r.dist/mx*100,70)}%">${r.dist.toFixed(2)} m · 백스윙 ${r.ang.toFixed(1)}°${o.lim&&st.ang>o.lim?' (20° 제한)':''}</span></div></div>`).join('');
+  $('resNote').textContent=st.mode==='g'?`목표 백스윙 ${st.ang}°에서 놓았을 때의 거리입니다.`:`목표 백스윙 ${st.ang}°, 꼭대기에서 임팩트까지 ${st.T.toFixed(2)}초로 모터가 칠 때의 거리입니다.`;
+  const need=MGL*Math.sin(st.ang*DEG);
+  $('tqRows').innerHTML=`<div class="row"><div class="name">${st.ang}° 붙잡기</div><div class="track"><div class="b" style="width:${need/10*100}%;background:var(--ink)"></div><span class="v" style="left:${need/10*100}%">${need.toFixed(1)} N·m</span></div></div>`+
+   R.map(({o,r})=>`<div class="row"><div class="name">${o.name}</div><div class="track"><div class="b" style="width:${o.tau/10*100}%;background:var(${o.col})"></div><span class="v" style="left:${Math.min(o.tau/10*100,62)}%">한계 ${o.tau.toFixed(1)} N·m${o.tau<need?' · 부족':''}</span></div></div>`).join('');
+  $('tqNote').textContent=st.mode==='m'?`모터 구동에서 가장 큰 토크 요구: `+R.map(({o,r})=>`${o.name} ${r.peak.toFixed(1)} N·m${r.sat?'(한계에 걸림)':''}`).join(', ')+'.':'중력 릴리스에서는 붙잡는 토크만 있으면 됩니다. 놓는 순간부터는 중력이 칩니다.';
+  table(R);chart();
+}
+
+function table(R){
+  const g=OPT.map(o=>{const sv=st.mode;st.mode='g';const r=simulate(o,35);st.mode=sv;return r});
+  const rows=[
+   ['회전축 최대 토크',OPT.map(o=>o.tau.toFixed(1)+' N·m')],
+   ['쓸 수 있는 백스윙',['35° 이상','35° 이상','20° (물리 한계 약 21.5°)']],
+   ['최대 거리 (중력 릴리스)',g.map(r=>`약 ${r.dist.toFixed(1)} m (${r.ang.toFixed(0)}°)`)],
+   ['연결 부품',['20T·60T HTD 5M 풀리, 15 mm 벨트','14 ↔ 8 mm 커플링','8 ↔ 8 mm 무백래시 커플링']],
+   ['드라이버 전원',['20V → 36V 승압','20V → 48V 승압, 100 W급 전원 권장','20V → 36V 승압']],
+   ['모터 무게',['약 1.5 kg (어림값)','약 3~4 kg','약 1.5 kg (어림값)']],
+   ['어림 비용',OPT.map(o=>o.cost)],
+   ['좋은 점',['토크와 엔코더 분해능이 3배. 모터가 가벼움','구조가 가장 단순하고 백래시가 없음','가장 싸고 단순함']],
+   ['주의할 점',['벨트 장력 조정이 필요. 꺼진 모터의 걸림 토크가 3배로 느껴짐','무겁고 전원이 큼. 축 유닛 뒤가 무거워짐','거리 약 2.6 m까지. 20°에서 토크 여유가 약 7%']],
+  ];
+  $('tbl').innerHTML=rows.map(([h,v])=>`<tr><th>${h}</th>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+}
+
+/* ---------- chart ---------- */
+let chartData=[];
+function chart(){
+  chartData=OPT.map(o=>{const pts=[];for(let a=10;a<=35;a++)pts.push([a,simulate(o,a).dist]);return {o,pts}});
+  draw();
+}
+$('legend').innerHTML=OPT.map(o=>`<span><i style="background:var(${o.col})"></i>${o.name}</span>`).join('');
+const svg=$('chart');
+function draw(){
+  if(!chartData.length)return;
+  const W=svg.clientWidth,H=320,m={l:44,r:16,t:14,b:34};
+  const ymax=Math.ceil(Math.max(...chartData.flatMap(d=>d.pts.map(p=>p[1])))+0.5);
+  const x=a=>m.l+(a-10)/25*(W-m.l-m.r),y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+  let s='';
+  for(let v=0;v<=ymax;v+=2)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  for(let a=10;a<=35;a+=5)s+=`<text x="${x(a)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${a}°</text>`;
+  s+=`<text x="${m.l}" y="${m.t-2}" font-size="12" fill="var(--mute)" dy="-2">m</text>`;
+  s+=`<line x1="${x(st.ang)}" x2="${x(st.ang)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="4 4" stroke-width="1"/>`;
+  for(const d of chartData.slice().reverse())s+=`<polyline fill="none" stroke="var(${d.o.col})" stroke-width="2" stroke-linejoin="round" points="${d.pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}"/>`;
+  s+=`<line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-width="1" visibility="hidden"/><g id="hd"></g>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  svg.onpointermove=e=>{
+    const r=svg.getBoundingClientRect(),px=e.clientX-r.left,a=Math.round(Math.max(10,Math.min(35,10+(px-m.l)/(W-m.l-m.r)*25)));
+    const xh=$('xh');xh.setAttribute('x1',x(a));xh.setAttribute('x2',x(a));xh.setAttribute('visibility','visible');
+    $('hd').innerHTML=chartData.map(d=>{const v=d.pts[a-10][1];return `<circle cx="${x(a)}" cy="${y(v)}" r="5" fill="var(${d.o.col})" stroke="var(--bg)" stroke-width="2"/>`}).join('');
+    const tip=$('tip');tip.style.display='block';
+    tip.innerHTML=`<b>목표 ${a}°</b>`+chartData.map(d=>`<div><span style="color:var(${d.o.col})">●</span><span>${d.o.name}</span><b>${d.pts[a-10][1].toFixed(2)} m</b></div>`).join('');
+    const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw,Math.max(0,x(a)+12))+'px';tip.style.top='10px';
+  };
+  svg.onpointerleave=()=>{$('tip').style.display='none';$('xh').setAttribute('visibility','hidden');$('hd').innerHTML=''};
+}
+const ro2=new ResizeObserver(draw);ro2.observe(svg);
+
+$('how').innerHTML=OPT.map(o=>`<article style="border-color:var(${o.col})"><h3>${o.name}</h3><small style="color:var(--mute)">${o.cost}</small><ol>${o.steps.map(t=>`<li>${t}</li>`).join('')}</ol></article>`).join('');
+
+/* ---------- controls ---------- */
+const restart=()=>{reset();waitDone=0;results();if(!st.play)frame(0)};
+$('ang').oninput=e=>{st.ang=+e.target.value;$('angOut').textContent=st.ang+'°';restart()};
+$('tempo').oninput=e=>{st.T=+e.target.value;$('tempoOut').textContent=st.T.toFixed(2)+'초';restart()};
+const setMode=m=>{st.mode=m;$('mG').setAttribute('aria-pressed',m==='g');$('mM').setAttribute('aria-pressed',m==='m');$('tempoBox').hidden=m!=='m';$('det').disabled=m==='m';restart()};
+$('mG').onclick=()=>setMode('g');$('mM').onclick=()=>setMode('m');
+$('speed').onchange=e=>st.speed=+e.target.value;
+$('det').onchange=e=>{st.det=e.target.checked;restart()};
+$('play').onclick=()=>{st.play=!st.play;$('play').textContent=st.play?'일시정지':'재생'};
+$('again').onclick=restart;
+if(!st.play)$('play').textContent='재생';
+
+reset();size();results();frame(0);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

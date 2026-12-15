@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나무 퍼팅 로봇 시뮬레이션</title>
-<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오는 조립 안내서이자 부품 카탈로그입니다. 오른쪽 위에서 구동 방식 샘플 세 가지(NEMA 23 + 1:3 벨트 감속, NEMA 23 직결 백스윙 20도, NEMA 34 직결)를 바꿔 보며 모터 토크로 들 수 있는 백스윙과 부품 차이를 비교합니다.">
+<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오는 조립 안내서이자 부품 카탈로그입니다. 오른쪽 위에서 구동 방식 샘플 다섯 가지(NEMA 23 + 1:3 벨트 감속, NEMA 23 직결 백스윙 20도, NEMA 34 직결, 일반 NEMA 23 + TB6600 + 벨트, 웜기어 + 들어 올리는 팔)를 바꿔 보며 모터 토크로 들 수 있는 백스윙과 부품 차이를 비교하고, 오른쪽 아래 표에서 샘플별로 사야 할 하드웨어의 대략 가격과 상품 링크를 봅니다. 폰에서는 한 손가락으로 회전, 두 손가락으로 확대와 이동을 하고, 화면 오른쪽 아래의 회전·이동·확대·축소·처음 시점 버튼으로도 시점을 바꿉니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -28,6 +28,13 @@ header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 260px}
 .hud b{font-family:"Inter Tight",Inter,sans-serif;font-size:20px;font-weight:600;margin-left:4px}
 .hud .red{background:var(--accent)}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#0b0d0f;font-size:16px}
+.pad{position:absolute;right:12px;bottom:76px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:2}
+.pad .row{display:flex;gap:6px}
+.pad button{min-width:48px;min-height:48px;padding:0 12px;border-radius:10px;border:0;background:rgba(11,13,15,.72);color:#fff;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.pad button b{font-size:22px;line-height:1}
+.pad button[aria-pressed=true]{background:var(--accent)}
+.pad .hint{background:rgba(11,13,15,.6);color:#fff;font-size:13px;border-radius:8px;padding:4px 8px;max-width:220px;text-align:right}
+@media(max-width:860px){.pad{bottom:70px}}
 .play{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;background:rgba(11,13,15,.72);border-radius:10px;padding:6px 8px;color:#fff}
 .play button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 .play button[aria-pressed=true]{background:#fff;color:#0b0d0f}
@@ -89,7 +96,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .extras li{border-top:1px solid var(--line);padding-top:6px}
 .note{font-size:13px;color:var(--mute);margin:0}
 .note code{font-size:12px}
-.samp{display:flex;gap:6px;margin-left:auto}
+.samp{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .samp button{display:grid;justify-items:start;line-height:1.15;padding:4px 12px;text-align:left}
 .samp button b{font-size:15px}.samp button small{font-size:12px;color:inherit;opacity:.8}
 .samp button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -104,6 +111,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .card details{font-size:14px}.card summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .card .tbl td:first-child{white-space:normal;color:var(--mute);font-weight:600}
 .card .tbl td.on,.card .tbl th.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.hw h2{margin-bottom:4px}.hw p{font-size:13px;color:var(--mute);margin:0 0 8px}
+.hw table{font-size:13px}.hw td{vertical-align:top}.hw td:first-child{white-space:normal!important;font-weight:600}
+.hw td small{display:block;color:var(--mute);font-weight:400}
+.hw td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hw a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.hw tr.on td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.hw tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+#infoPrice a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#infoPrice div{margin-bottom:4px}
+button:disabled{opacity:.45;cursor:not-allowed}
 .warn{border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:12px}
 .bars button.over span:first-child::after{content:" ⚠";color:var(--accent)}
 .bars button.over i{background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.55) 4px 7px)}
@@ -116,7 +133,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <header>
     <h1>나무 퍼팅 로봇</h1>
     <div class="seg tabs" id="sView"></div>
-    <p id="lede">어깨·팔이 한 덩어리로 회전축 하나에 매달려 진자처럼 칩니다. 끌어서 돌리고, 휠로 확대하고, 부품을 클릭해 보세요.</p>
+    <p id="lede">어깨·팔이 한 덩어리로 회전축 하나에 매달려 진자처럼 칩니다. 끌어서 돌리고, 휠로 확대하고, 부품을 클릭해 보세요. 폰에서는 한 손가락으로 돌리고, 두 손가락으로 확대·이동하거나 오른쪽 아래 버튼을 쓰세요.</p>
     <div class="seg samp" id="sSample" role="group" aria-label="구동 방식 샘플"></div>
   </header>
   <section class="view" id="view">
@@ -133,6 +150,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <div class="red" id="hStage">1단계</div>
       <div id="hStageName"></div>
     </div>
+    <div class="pad" id="pad" role="group" aria-label="시점 조작">
+      <div class="hint" id="padHint">한 손가락: 회전 · 두 손가락: 벌리면 확대, 함께 끌면 이동</div>
+      <div class="row" role="group" aria-label="한 손가락으로 끌 때">
+        <button id="padRot" aria-pressed="true">회전</button>
+        <button id="padPan" aria-pressed="false">이동</button>
+      </div>
+      <div class="row">
+        <button id="padIn" aria-label="확대"><b>+</b></button>
+        <button id="padOut" aria-label="축소"><b>−</b></button>
+        <button id="padHome" aria-label="처음 시점으로">처음</button>
+      </div>
+    </div>
     <div class="play" id="play">
       <button id="pp" aria-label="재생 또는 일시정지">재생</button>
       <input id="tl" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
@@ -148,7 +177,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
         <dt>치수</dt><dd id="infoSize"></dd>
         <dt>수량</dt><dd id="infoQty"></dd>
         <dt>모델 형상</dt><dd id="infoGeom"></dd>
-        <dt id="infoBuyT">구입처</dt><dd id="infoBuy" class="buy"></dd>
+        <dt>대략 가격</dt><dd id="infoPrice"></dd>
+        <dt id="infoBuyT">검색</dt><dd id="infoBuy" class="buy"></dd>
       </dl>
       <p id="infoNote"></p>
       <p class="note" id="infoHint" hidden>안쪽 나무 부품을 클릭하려면 외형을 ‘반투명’이나 ‘나무 기구만’으로 바꾸세요.</p>
@@ -175,7 +205,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     </div>
     <div><h2>외형</h2><div class="seg" id="sLook"></div></div>
     <div><h2>카메라</h2><div class="seg" id="sCam"></div></div>
-    <p class="note">시뮬레이션: MuJoCo. 스팀프 10 그린, 34인치 퍼터, 라이각 70°, 홀 표시 3 m. 백스윙을 들어 올리는 동작은 보여 주기용 연출이고, 꼭대기부터가 시뮬레이션 결과입니다. 치수는 모델 기준(틸트 0°)이며, 외형 커버 재료는 제안입니다. 구입처는 쇼핑몰 검색 결과와 일부 상품 페이지 링크입니다. 구동 방식 샘플 1·2·3 은 모터와 연결 방식만 다르고 진자는 같습니다. 데이터는 <code>simulation/export_web.py</code>, 제작 단계와 부품은 <code>simulation/make_build_guide.py</code>로 만듭니다.</p>
+    <p class="note">시뮬레이션: MuJoCo. 스팀프 10 그린, 34인치 퍼터, 라이각 70°, 홀 표시 3 m. 백스윙을 들어 올리는 동작은 보여 주기용 연출이고, 꼭대기부터가 시뮬레이션 결과입니다. 치수는 모델 기준(틸트 0°)이며, 외형 커버 재료는 제안입니다. 구입처는 쇼핑몰 검색 결과와 일부 상품 페이지 링크입니다. 구동 방식 샘플 1~5 는 모터와 연결 방식만 다르고 진자는 같습니다. 샘플5 의 들어 올리는 팔은 백스윙까지만 진자와 함께 돌고, 놓은 뒤에는 그 자리에 멈춰 있습니다. 데이터는 <code>simulation/export_web.py</code>, 제작 단계와 부품은 <code>simulation/make_build_guide.py</code>로 만듭니다.</p>
+    <div class="hw" id="hwBox"></div>
   </aside>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -223,6 +254,9 @@ const controls = new THREE.OrbitControls(camera, cv);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.minDistance = 0.4; controls.maxDistance = 20;
+// 터치: 한 손가락 = 회전(또는 '이동' 버튼으로 위치 옮기기), 두 손가락 = 벌려 확대 + 함께 끌어 이동
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+controls.screenSpacePanning = true;
 
 scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x2f5a33, 0.75));
 const sun = new THREE.DirectionalLight(0xffffff, 0.85);
@@ -273,14 +307,15 @@ const geomText = g => {
   }
   return '';
 };
-let robot = null, swingRoot = null, ballRoot = null, meshes = [];
+let robot = null, swingRoot = null, ballRoot = null, liftRoot = null, meshes = [];
+const isLift = n => /^(lift_arm|lift_hook|e_hook_servo)/.test(n);
 const anchor = new THREE.Vector3(), axis = new THREE.Vector3();
 function build() {
   if (robot) { robot.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); scene.remove(robot); }
   const T = DV.tilts[st.tilt];
-  robot = new THREE.Group(); swingRoot = new THREE.Group(); ballRoot = new THREE.Group();
-  swingRoot.matrixAutoUpdate = false;
-  robot.add(swingRoot, ballRoot); meshes = [];
+  robot = new THREE.Group(); swingRoot = new THREE.Group(); ballRoot = new THREE.Group(); liftRoot = new THREE.Group();
+  swingRoot.matrixAutoUpdate = false; liftRoot.matrixAutoUpdate = false;
+  robot.add(swingRoot, ballRoot, liftRoot); meshes = [];
   for (const g of T.geoms) {
     const geo = geoOf(g); if (!geo) continue;
     const c = new THREE.Color().setRGB(g.rgba[0], g.rgba[1], g.rgba[2]).convertSRGBToLinear();
@@ -292,7 +327,7 @@ function build() {
     m.userData = { g, part: pid, stage: pid ? PART[pid].stage : 1, flat: g.name === 'target' || g.name === 'target_line' };
     m.castShadow = !m.userData.flat; m.receiveShadow = !m.userData.flat;
     meshes.push(m);
-    (g.part === 'swing' ? swingRoot : g.part === 'ball' ? ballRoot : robot).add(m);
+    (g.part === 'swing' ? swingRoot : g.part === 'ball' ? ballRoot : isLift(g.name) ? liftRoot : robot).add(m);
   }
   anchor.fromArray(T.anchor); axis.fromArray(T.axis).normalize();
   scene.add(robot);
@@ -334,13 +369,15 @@ const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
 const mA = new THREE.Matrix4(), mB = new THREE.Matrix4(), mC = new THREE.Matrix4();
 const trailPts = new Float32Array(3 * 1200);
 trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPts, 3));
-function setSwing(q) {
+function rotAbout(obj, q) {
   mA.makeTranslation(anchor.x, anchor.y, anchor.z);
   mB.makeRotationAxis(axis, q);
   mC.makeTranslation(-anchor.x, -anchor.y, -anchor.z);
-  swingRoot.matrix.copy(mA).multiply(mB).multiply(mC);
-  swingRoot.matrixWorldNeedsUpdate = true;
+  obj.matrix.copy(mA).multiply(mB).multiply(mC);
+  obj.matrixWorldNeedsUpdate = true;
 }
+// 샘플5 의 들어 올리는 팔: 백스윙까지는 진자와 함께, 놓은 뒤에는 꼭대기 각도에 머묾
+function setSwing(q, lift) { rotAbout(swingRoot, q); rotAbout(liftRoot, lift === undefined ? q : lift); }
 function setBall(f, i0, i1, a) {
   const p = k => f[i0 * F + k] + (f[i1 * F + k] - f[i0 * F + k]) * a;
   ballRoot.position.set(p(1), p(2), p(3));
@@ -359,7 +396,7 @@ function pose(time) {
     q = f[i0 * F] + (f[i1 * F] - f[i0 * F]) * a;
     phase = i0 < impactF ? (st.mode === 'motor' ? '모터 스윙' : '다운스윙') : i0 < n - 1 ? '공이 굴러가는 중' : '정지';
   }
-  setSwing(q); setBall(f, i0, i1, a);
+  setSwing(q, time < RAISE + HOLD ? q : th0); setBall(f, i0, i1, a);
   let k = 0;
   for (let i = impactF; i <= i0 && k < 1200; i++, k++) {
     trailPts[3 * k] = f[i * F + 1]; trailPts[3 * k + 1] = f[i * F + 2]; trailPts[3 * k + 2] = 0.002;
@@ -388,6 +425,25 @@ function setCam() {
   const c = CAMS[st.cam];
   camera.position.fromArray(c.pos); controls.target.fromArray(c.at); controls.update();
 }
+// ---------- 시점 조작 버튼 (마우스 오른쪽 버튼이나 휠이 없는 폰·태블릿용) ----------
+function setDrag(pan) {
+  controls.touches.ONE = pan ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  controls.mouseButtons.LEFT = pan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  controls.mouseButtons.RIGHT = pan ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
+  $('padRot').setAttribute('aria-pressed', String(!pan)); $('padPan').setAttribute('aria-pressed', String(pan));
+  $('padHint').textContent = pan ? '한 손가락: 위치 옮기기 · 두 손가락: 벌리면 확대' : '한 손가락: 회전 · 두 손가락: 벌리면 확대, 함께 끌면 이동';
+}
+function zoomBy(f) {
+  const off = camera.position.clone().sub(controls.target);
+  off.setLength(Math.max(controls.minDistance, Math.min(controls.maxDistance, off.length() * f)));
+  camera.position.copy(controls.target).add(off); controls.update();
+}
+$('padRot').onclick = () => setDrag(false);
+$('padPan').onclick = () => setDrag(true);
+$('padIn').onclick = () => zoomBy(0.8);
+$('padOut').onclick = () => zoomBy(1.25);
+$('padHome').onclick = () => setCam();
+setTimeout(() => { $('padHint').hidden = true; }, 8000);
 
 // ---------- 패널 공통 ----------
 const seg = (el, items, key, after) => {
@@ -438,7 +494,7 @@ function drawCard() {
     <p>${esc(smp.summary)}</p>
     <ul class="pc">${smp.pros.map(x => `<li class="pro">${esc(x)}</li>`).join('')}${smp.cons.map(x => `<li class="con">${esc(x)}</li>`).join('')}</ul>
     <p class="lift">모터로 들 수 있는 백스윙: <b>${liftTxt}</b> (틸트 ${st.tilt}°, 필요 토크 ${fmt(DV.tilts[st.tilt].est.mgl, 1)} N·m × sin 각도, 회전축 최대 ${fmt(DV.tau, 1)} N·m)</p>
-    <details><summary>세 샘플 다른 점 비교</summary><div class="tbl"><table><thead><tr>${cmp.head.map((h, i) => `<th class="${i === col ? 'on' : ''}">${esc(h)}</th>`).join('')}</tr></thead>
+    <details><summary>다섯 샘플 다른 점 비교</summary><div class="tbl"><table><thead><tr>${cmp.head.map((h, i) => `<th class="${i === col ? 'on' : ''}">${esc(h)}</th>`).join('')}</tr></thead>
     <tbody>${cmp.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === col ? 'on' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
   $('hSample').textContent = `${smp.label} · ${smp.title}`;
 }
@@ -449,6 +505,7 @@ function restart() {
 }
 
 // ---------- 제작 단계 패널 ----------
+const W_KIND = '나무 부재', S_KIND = '외형 (선택)', T_KIND = '시험 용품', M_KIND = '제작 부품';
 const buyLinks = x => (x.buy || []).map(b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.shop)}</a>`).join('');
 $('nSteps').textContent = `완성까지 ${NST}단계`;
 function drawStage() {
@@ -480,6 +537,23 @@ $('stage').onclick = e => { const b = e.target.closest('button[data-p]'); if (b)
 $('prev').onclick = () => goStage(st.stage - 1);
 $('next').onclick = () => goStage(st.stage + 1);
 
+// ---------- 구입할 하드웨어 (오른쪽 맨 아래) ----------
+const won = x => Math.round(x).toLocaleString('ko-KR');
+const hwLink = r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.shop)}</a>`;
+function drawHW() {
+  const H = B.hw, smp = BD.samples[st.drive];
+  $('hwBox').innerHTML = `<h2>구입할 하드웨어 · ${esc(smp.label)} (재료 제외)</h2>
+    <p>나무·퍼터·외형 재료는 뺐습니다. 가격은 VAT 포함, 2026-12-15 조회값이며 배송비는 별도입니다. ‘어림’은 세 쇼핑몰에서 상품을 못 찾았거나 가격이 표시되지 않은 것이고, 링크는 검색 결과입니다. 링크를 누르면 상품 페이지가 새 창으로 열립니다.</p>
+    <div class="tbl"><table><thead><tr><th>부품</th><th>수량</th><th>대략 가격</th><th>구입처</th></tr></thead>
+    <tbody>${H.rows.map(r => `<tr data-parts="${esc(r.parts.join(' '))}"><td>${esc(r.name)}<small>${esc(r.item)}${r.note ? ' · ' + esc(r.note) : ''}</small></td><td class="n">${r.qty}</td><td class="n">${won(r.qty * r.price)}원${r.approx ? '<small>어림</small>' : ''}</td><td>${hwLink(r)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>합계</td><td></td><td class="n">약 ${won(H.total)}원</td><td></td></tr></tfoot></table></div>`;
+  markHW();
+}
+function markHW() {
+  for (const tr of $('hwBox').querySelectorAll('tbody tr')) tr.className = selPart && tr.dataset.parts.split(' ').includes(selPart) ? 'on' : '';
+}
+drawHW();
+
 // ---------- 부품 정보 ----------
 function showPart(pid, mesh) {
   const p = PART[pid]; if (!p) return;
@@ -492,6 +566,9 @@ function showPart(pid, mesh) {
   $('infoQty').textContent = p.qty;
   $('infoGeom').textContent = g ? geomText(g) : '';
   $('infoNote').textContent = p.note;
+  const hw = B.hw.rows.filter(r => r.parts.includes(pid)), skip = B.hw.skip[pid];
+  $('infoPrice').innerHTML = hw.length ? hw.map(r => `<div>약 ${won(r.qty * r.price)}원${r.qty > 1 ? ` (${r.qty}개)` : ''}${r.approx ? ' (어림)' : ''} · ${hwLink(r)}<small> ${esc(r.item)}</small></div>`).join('')
+    : esc(skip || ([W_KIND, S_KIND, T_KIND, M_KIND].includes(p.kind) ? '재료 또는 직접 만드는 부품 (구입 목록 제외)' : '구입 목록에 없음 (모델에 없는 부품은 검색 링크 참고)'));
   const hasBuy = !!(p.buy && p.buy.length);
   $('infoBuyT').hidden = $('infoBuy').hidden = !hasBuy;
   const prod = hasBuy && p.buy.some(b => b.product);
@@ -501,9 +578,9 @@ function showPart(pid, mesh) {
   $('infoGo').disabled = st.view === 'build' && st.stage === p.stage;
   $('infoGo').onclick = () => { setView('build'); goStage(p.stage); showPart(pid, null); };
   $('info').hidden = false;
-  applyVis();
+  applyVis(); markHW();
 }
-function hidePart() { selPart = null; $('info').hidden = true; applyVis(); }
+function hidePart() { selPart = null; $('info').hidden = true; applyVis(); markHW(); }
 $('infoX').onclick = hidePart;
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -533,10 +610,17 @@ function setView(v) {
 }
 seg($('sView'), [['putt', '퍼팅 시뮬레이션'], ['build', '제작 단계']], 'view', () => setView(st.view));
 seg($('sMode'), [['release', '중력 릴리스'], ['motor', '모터 구동']], 'mode', restart);
+// 샘플5(웜기어)처럼 중력 릴리스만 되는 샘플은 모터 구동 버튼을 끔
+function fixMode() {
+  const ok = DV.modes || D.modes;
+  if (!ok.includes(st.mode)) { st.mode = ok[0]; press($('sMode'), st.mode); }
+  for (const b of $('sMode').children) { b.disabled = !ok.includes(b.dataset.v); b.title = b.disabled ? '이 샘플은 중력 릴리스만 됩니다 (웜기어는 모터로 스윙할 수 없음)' : ''; }
+}
+fixMode();
 seg($('sTilt'), Object.keys(DV.tilts).map(k => [k, k + '°']), 'tilt', () => { build(); restart(); if (selPart) showPart(selPart, null); });
-const SHORT = { belt3: '벨트 1:3', direct: '직결 20°', nema34: 'NEMA 34' };
+const SHORT = { belt3: '벨트 1:3', direct: '직결 20°', nema34: 'NEMA 34', belt3o: '일반 모터+벨트', worm: '웜기어+팔' };
 seg($('sSample'), ORDER.map(k => [k, `<b>${esc(BD.samples[k].label)}</b><small>${esc(SHORT[k] || BD.samples[k].title)}</small>`]), 'drive', () => {
-  useDrive(); build();
+  useDrive(); fixMode(); build(); drawHW();
   if (selPart && !PART[selPart]) hidePart();
   if (st.view === 'build') { drawStage(); drawCard(); } else restart();
   if (selPart) showPart(selPart, null);
