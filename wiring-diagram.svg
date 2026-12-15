@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 790" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="13">
+  <title>퍼팅 로봇 배선도</title>
+  <rect width="1100" height="790" fill="#ffffff"/>
+  <text x="20" y="26" font-size="18" font-weight="700" fill="#0b0d0f">퍼팅 로봇 배선도 (계통도)</text>
+  <text x="300" y="26" font-size="12" fill="#4a535b">단자 이름과 허용 전압은 실제 구입한 제품 설명서를 따르세요.</text>
+
+  <defs>
+    <style>
+      .box{fill:#eef1f3;stroke:#0b0d0f;stroke-width:1.5}
+      .opt{fill:#fff7ec;stroke:#c2410c;stroke-width:1.5;stroke-dasharray:5 3}
+      .hd{font-weight:700;font-size:14px;fill:#0b0d0f}
+      .pin{font-size:12px;fill:#2b3138}
+      .net{font-size:12px;font-weight:700}
+      .w24{stroke:#d7261b;stroke-width:3;fill:none}
+      .w5{stroke:#f08a00;stroke-width:3;fill:none}
+      .wg{stroke:#111;stroke-width:2.5;fill:none}
+      .ws{stroke:#1d4ed8;stroke-width:2;fill:none}
+      .wm{stroke:#15803d;stroke-width:2.5;fill:none}
+      .wa{stroke:#15803d;stroke-width:2;fill:none}
+      .wb{stroke:#8a939b;stroke-width:2;fill:none}
+      .wd{stroke:#6b7280;stroke-width:2.5;fill:none;stroke-dasharray:6 4}
+    </style>
+  </defs>
+
+  <!-- 보조배터리 -->
+  <rect class="box" x="20" y="40" width="130" height="110" rx="6"/>
+  <text class="hd" x="32" y="64">보조배터리</text>
+  <text class="pin" x="32" y="84">20000 mAh</text>
+  <text class="pin" x="32" y="102">USB-C PD</text>
+  <text class="pin" x="32" y="120">20V 3A (65W↑)</text>
+  <path class="wd" d="M150 95H170"/>
+
+  <!-- PD 트리거 -->
+  <rect class="box" x="170" y="40" width="170" height="110" rx="6"/>
+  <text class="hd" x="190" y="64">PD 트리거 보드</text><text class="pin" x="190" y="82">20V 고정 요청</text>
+  <text class="pin" x="176" y="99">C</text>
+  <text class="pin" x="306" y="74">+V</text><text class="pin" x="306" y="114">−V</text>
+  <text class="pin" x="214" y="144">+V</text><text class="pin" x="286" y="144">−V</text>
+
+  <!-- 비상정지 -->
+  <rect class="box" x="400" y="40" width="140" height="90" rx="6"/>
+  <text class="hd" x="412" y="62">비상정지 스위치</text>
+  <text class="pin" x="412" y="82">접점1 NC: 모터 전원</text>
+  <text class="pin" x="412" y="100">접점2 NC: 상태 알림</text>
+  <path class="w24" d="M340 70H400"/>
+  <path class="w24" d="M540 70H580"/>
+  <text class="net" x="350" y="64" fill="#d7261b">+20V</text>
+
+  <!-- 강압 컨버터 -->
+  <rect class="box" x="170" y="200" width="170" height="70" rx="6"/>
+  <text class="hd" x="182" y="226">강압 컨버터</text><text class="pin" x="182" y="246">20V → 5V, 5A</text>
+  <path class="w24" d="M230 150V200"/><path class="wg" d="M280 150V200"/>
+  <path class="w5" d="M340 235H372"/><text class="net" x="376" y="239" fill="#f08a00">5V (서보로)</text>
+
+  <!-- 라즈베리파이 -->
+  <rect class="box" x="140" y="330" width="220" height="150" rx="6"/>
+  <text class="hd" x="156" y="380">라즈베리파이 4 또는 5</text>
+  <text class="pin" x="156" y="400">카메라로 공·홀 인식</text>
+  <text class="pin" x="156" y="418">거리 → 백스윙 각도 계산</text>
+  <text class="pin" x="210" y="348">5V</text><text class="pin" x="270" y="348">GND</text>
+  <text class="pin" x="316" y="404">USB</text>
+  <text class="pin" x="236" y="472">CSI</text>
+  <path class="w5" d="M230 270V330"/><path class="wg" d="M280 270V330"/>
+  <text class="net" x="236" y="306" fill="#f08a00">5V</text>
+  <path class="wd" d="M360 400H470"/>
+  <text class="pin" x="370" y="392">USB (전원·통신)</text>
+
+  <!-- 카메라 -->
+  <rect class="box" x="20" y="540" width="170" height="60" rx="6"/>
+  <text class="hd" x="34" y="566">카메라 모듈</text><text class="pin" x="34" y="586">머리 안, 공을 내려다봄</text>
+  <path class="wd" d="M250 480V510H105V540"/>
+
+  <!-- 드라이버 -->
+  <rect class="box" x="580" y="40" width="220" height="190" rx="6"/>
+  <text class="hd" x="620" y="110">폐루프 스텝 드라이버</text>
+  <text class="pin" x="620" y="130">입력 20V 지원 확인</text>
+  <text class="pin" x="586" y="74">V+</text><text class="pin" x="586" y="114">GND</text>
+  <text class="pin" x="762" y="74">A+</text><text class="pin" x="762" y="94">A−</text><text class="pin" x="762" y="114">B+</text><text class="pin" x="762" y="134">B−</text>
+  <text class="pin" x="752" y="194">ENC</text>
+  <g class="pin" font-size="11">
+    <text x="588" y="222">PUL+</text><text x="622" y="206">PUL−</text>
+    <text x="648" y="222">DIR+</text><text x="680" y="206">DIR−</text>
+    <text x="708" y="222">ENA+</text><text x="742" y="206">ENA−</text>
+  </g>
+  <path class="wg" d="M340 110H360V175H565V110H580"/>
+  <text class="net" x="372" y="193" fill="#111">GND (−V)</text>
+  <!-- 콘덴서: V+ 와 GND 사이 -->
+  <path class="w24" d="M560 70V84"/><path d="M550 84H570M550 92H570" stroke="#111" stroke-width="2.5"/>
+  <path class="wg" d="M560 92V110"/>
+  <text class="pin" x="620" y="158" font-size="11">V+·GND 사이 콘덴서 2200µF 35V</text>
+
+  <!-- 모터 -->
+  <rect class="box" x="880" y="40" width="190" height="150" rx="6"/>
+  <text class="hd" x="894" y="64">스텝모터 NEMA 23</text>
+  <text class="pin" x="894" y="84">폐루프, 엔코더 내장</text>
+  <text class="pin" x="894" y="102">회전축에 직결</text>
+  <path class="wm" d="M800 70H880M800 90H880M800 110H880M800 130H880"/>
+  <path class="wd" d="M800 190H840V170H880"/>
+  <text class="pin" x="890" y="174">모터 엔코더</text>
+
+  <!-- 아두이노 -->
+  <rect class="box" x="470" y="330" width="260" height="320" rx="6"/>
+  <text class="hd" x="520" y="430">아두이노 우노</text>
+  <text class="pin" x="520" y="450">모터 펄스 출력,</text>
+  <text class="pin" x="520" y="468">센서 입력, 서보 제어,</text>
+  <text class="pin" x="520" y="486">안전 정지</text>
+  <text class="pin" x="476" y="404">USB</text>
+  <g class="pin" font-size="12">
+    <text x="508" y="348">D9</text><text x="588" y="348">D5</text><text x="648" y="348">D6</text><text x="708" y="348">D7</text>
+    <text x="702" y="374">D2</text><text x="702" y="399">D3</text><text x="702" y="464">D4</text>
+    <text x="702" y="554">D8</text><text x="696" y="624">D10</text>
+    <text x="478" y="594">5V</text><text x="478" y="619">GND</text>
+  </g>
+  <path class="ws" d="M600 230V330M660 230V330M720 230V330"/>
+  <path class="wg" d="M625 230V250H770M685 230V250M745 230V250"/>
+  <text class="net" x="776" y="254" fill="#111">GND</text>
+  <path class="ws" d="M500 130V300H520V330"/>
+  <path class="wg" d="M440 130V150"/><text class="net" x="446" y="152" fill="#111">GND</text>
+  <path class="w5" d="M470 590H440"/><text class="net" x="436" y="594" fill="#f08a00" text-anchor="end">5V</text>
+  <path class="wg" d="M470 615H440"/><text class="net" x="436" y="619" fill="#111" text-anchor="end">GND</text>
+
+  <!-- 축 엔코더 -->
+  <rect class="box" x="850" y="340" width="220" height="100" rx="6"/>
+  <text class="hd" x="900" y="372">축 엔코더 600P/R</text>
+  <text class="pin" x="900" y="392">모터 뒤 축에 커플링</text>
+  <text class="pin" x="856" y="359">VCC</text><text class="pin" x="856" y="379">GND</text><text class="pin" x="856" y="404">A</text><text class="pin" x="856" y="424">B</text>
+  <path class="w5" d="M850 355H826"/><text class="net" x="822" y="352" fill="#f08a00" text-anchor="end">5V</text>
+  <path class="wg" d="M850 375H826"/><text class="net" x="822" y="380" fill="#111" text-anchor="end">GND</text>
+  <path class="wa" d="M850 400H760V370H730"/>
+  <path class="wb" d="M850 420H772V395H730"/>
+
+  <!-- 적외선 공 감지 센서 -->
+  <rect class="box" x="850" y="455" width="220" height="75" rx="6"/>
+  <text class="hd" x="900" y="478">적외선 공 감지 센서</text>
+  <text class="pin" x="900" y="496">TCRT5000 모듈, 공 아래</text>
+  <text class="pin" x="900" y="514">감지하면 DO = LOW</text>
+  <text class="pin" x="856" y="474">DO</text><text class="pin" x="856" y="499">VCC</text><text class="pin" x="856" y="521">GND</text>
+  <path class="ws" d="M850 470H790V460H730"/>
+  <path class="w5" d="M850 495H826"/><text class="net" x="822" y="499" fill="#f08a00" text-anchor="end">5V</text>
+  <path class="wg" d="M850 517H826"/><text class="net" x="822" y="521" fill="#111" text-anchor="end">GND</text>
+
+  <!-- 원점 센서 -->
+  <rect class="box" x="850" y="545" width="220" height="70" rx="6"/>
+  <text class="hd" x="900" y="569">원점 센서</text>
+  <text class="pin" x="900" y="587">포토 인터럽터, 스윙 0°</text>
+  <text class="pin" x="856" y="564">OUT</text><text class="pin" x="856" y="586">VCC</text><text class="pin" x="856" y="606">GND</text>
+  <path class="ws" d="M850 560H790V550H730"/>
+  <path class="w5" d="M850 582H826"/><text class="net" x="822" y="586" fill="#f08a00" text-anchor="end">5V</text>
+  <path class="wg" d="M850 602H826"/><text class="net" x="822" y="606" fill="#111" text-anchor="end">GND</text>
+
+  <!-- 서보 -->
+  <rect class="box" x="850" y="630" width="220" height="80" rx="6"/>
+  <text class="hd" x="900" y="653">걸쇠 서보</text>
+  <text class="pin" x="900" y="671">MG996R 정도, 걸쇠를 엶</text>
+  <text class="pin" x="900" y="689">전원은 강압 5V 에서 직접</text>
+  <text class="pin" x="856" y="649">SIG</text><text class="pin" x="856" y="674">V+</text><text class="pin" x="856" y="699">GND</text>
+  <path class="ws" d="M850 645H800V620H730"/>
+  <path class="w5" d="M850 670H826"/><text class="net" x="822" y="674" fill="#f08a00" text-anchor="end">5V (강압)</text>
+  <path class="wg" d="M850 695H826"/><text class="net" x="822" y="699" fill="#111" text-anchor="end">GND</text>
+
+  <!-- 범례와 주의 -->
+  <g font-size="12" fill="#2b3138">
+    <path class="w24" d="M20 735H50"/><text x="56" y="739">20V</text>
+    <path class="w5" d="M100 735H130"/><text x="136" y="739">5V</text>
+    <path class="wg" d="M175 735H205"/><text x="211" y="739">GND (같은 이름끼리 모두 연결)</text>
+    <path class="ws" d="M410 735H440"/><text x="446" y="739">신호</text>
+    <path class="wm" d="M495 735H525"/><text x="531" y="739">모터 코일</text>
+    <path class="wd" d="M605 735H635"/><text x="641" y="739">기성 케이블 (USB-C·USB·CSI·모터 엔코더)</text>
+  </g>
+  <text x="20" y="760" font-size="12" fill="#4a535b">드라이버의 최소 입력 전압이 24V 이상이면 비상정지와 드라이버 사이에 승압 컨버터(20V → 24V, 100W급)를 넣습니다. 서보는 아두이노 5V 핀이 아니라 강압 컨버터 5V 에서 직접 받습니다.</text>
+  <text x="20" y="780" font-size="12" fill="#4a535b">비상정지를 누르면 접점1이 모터 전원을 끊고 접점2가 열려 D9 가 HIGH 가 됩니다. 아두이노·파이는 같은 20V 에서 강압해 써서 보조배터리 저전류 자동 꺼짐을 피합니다.</text>
+</svg>
