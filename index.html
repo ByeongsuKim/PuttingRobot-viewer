@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나무 퍼팅 로봇 시뮬레이션</title>
-<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오는 조립 안내서이자 부품 카탈로그입니다. 오른쪽 위에서 구동 방식 샘플 여덟 가지(NEMA 23 + 1:3 벨트 감속, NEMA 23 직결 백스윙 20도, NEMA 34 직결, 일반 NEMA 23 + TB6600 + 벨트, 웜기어 + 들어 올리는 팔, 그리고 샘플1·2·3 을 디바이스마트 스텝모터로 바꾼 샘플1-1·2-1·3-1)를 바꿔 보며 모터 토크로 들 수 있는 백스윙과 부품 차이를 비교하고, 오른쪽 아래 표에서 샘플별로 사야 할 하드웨어의 대략 가격과 상품 링크를 봅니다. 폰에서는 한 손가락으로 회전, 두 손가락으로 확대와 이동을 하고, 화면 오른쪽 아래의 회전·이동·확대·축소·처음 시점 버튼으로도 시점을 바꿉니다.">
+<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오고, 전체 부품 목록에서 이름을 누르면 그 부품이 처음 쓰이는 단계로 가서 장착 위치를 표시하는 조립 안내서이자 부품 카탈로그입니다. 오른쪽 위에서 구동 방식 샘플 여덟 가지(NEMA 23 + 1:3 벨트 감속, NEMA 23 직결 백스윙 20도, NEMA 34 직결, 일반 NEMA 23 + TB6600 + 벨트, 웜기어 + 들어 올리는 팔, 그리고 샘플1·2·3 을 디바이스마트 스텝모터로 바꾼 샘플1-1·2-1·3-1)를 바꿔 보며 모터 토크로 들 수 있는 백스윙과 부품 차이를 비교하고, 오른쪽 아래 표에서 샘플별로 사야 할 하드웨어의 대략 가격과 상품 링크를 봅니다. 폰에서는 한 손가락으로 회전, 두 손가락으로 확대와 이동을 하고, 화면 오른쪽 아래의 회전·이동·확대·축소·처음 시점 버튼으로도 시점을 바꿉니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 260px}
 .play button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 .play button[aria-pressed=true]{background:#fff;color:#0b0d0f}
 #tl{flex:1;accent-color:var(--accent);height:44px}
-#info{position:absolute;right:12px;top:12px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 96px);overflow-y:auto;background:var(--panel);color:var(--ink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);border-top:4px solid var(--accent)}
+#info{position:absolute;z-index:3;right:12px;top:12px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 96px);overflow-y:auto;background:var(--panel);color:var(--ink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);border-top:4px solid var(--accent)}
 #info small{color:var(--mute);font-size:13px}
 #info h3{margin:4px 40px 10px 0}
 #info dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;margin:0 0 10px;font-size:15px}
@@ -96,6 +96,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .extras li{border-top:1px solid var(--line);padding-top:6px}
 .note{font-size:13px;color:var(--mute);margin:0}
 .note code{font-size:12px}
+.chips button[aria-pressed=true],.plist button[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--accent)}
+.all{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+#pq{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);margin-bottom:8px}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.plist button{display:flex;align-items:center;gap:6px;font-size:14px;padding:0 10px 0 6px;text-align:left}
+.plist i{flex:none;display:grid;place-items:center;min-width:26px;height:26px;border-radius:13px;border:1px solid var(--line);font-style:normal;font-size:13px;font-variant-numeric:tabular-nums}
+.plist button.now i{background:var(--line)}
+.plist button[aria-pressed=true] i{background:var(--accent);border-color:var(--accent);color:#fff}
+#marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mk{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--accent);box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff}
+.mk::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--accent);animation:mk 1.4s ease-out infinite}
+@keyframes mk{from{transform:scale(1);opacity:.9}to{transform:scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.mk::after{animation:none;opacity:0}}
+.mkL{position:absolute;left:0;top:0;margin-top:-34px;background:var(--accent);color:#fff;border-radius:8px;padding:4px 10px;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .samp{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .samp button{display:grid;justify-items:start;line-height:1.15;padding:4px 12px;text-align:left}
 .samp button b{font-size:15px}.samp button small{font-size:12px;color:inherit;opacity:.8}
@@ -131,7 +145,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .engines a:not([aria-current]):hover{background:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.08))}
 .engines a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#info.loc{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:40%}}
 </style>
 </head>
 <body>
@@ -149,6 +163,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <section class="view" id="view">
     <canvas id="cv" aria-label="퍼팅 로봇 3D 장면. 부품을 클릭하면 정보가 나옵니다."></canvas>
     <div class="load" id="load">3D 라이브러리를 불러오는 중…</div>
+    <div id="marks" aria-hidden="true"></div>
     <div class="hud" id="hudPutt">
       <div class="red" id="phase">준비</div>
       <div id="hSample"></div>
@@ -187,6 +202,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <dt>치수</dt><dd id="infoSize"></dd>
         <dt>수량</dt><dd id="infoQty"></dd>
         <dt>모델 형상</dt><dd id="infoGeom"></dd>
+        <dt id="infoLocT" hidden>장착 위치</dt><dd id="infoLoc" hidden></dd>
         <dt>대략 가격</dt><dd id="infoPrice"></dd>
         <dt id="infoBuyT">검색</dt><dd id="infoBuy" class="buy"></dd>
       </dl>
@@ -195,7 +211,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <button id="infoGo"></button>
     </div>
   </section>
-  <aside>
+  <aside id="side">
     <div class="card" id="sampCard"></div>
     <div id="pPutt">
       <div><h2>구동 방식</h2><div class="seg" id="sMode"></div></div>
@@ -212,6 +228,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <ol class="steps" id="steps"></ol>
       <div class="stage" id="stage"></div>
       <div class="nav"><button id="prev">이전 단계</button><button id="next">다음 단계</button></div>
+      <div class="all">
+        <h2 id="nParts">전체 부품</h2>
+        <input id="pq" type="search" placeholder="부품 이름으로 찾기" aria-label="부품 이름으로 찾기" autocomplete="off">
+        <div class="plist" id="plist"></div>
+        <p class="note" id="pNone" hidden>그 이름이 들어간 부품이 없습니다.</p>
+      </div>
     </div>
     <div><h2>외형</h2><div class="seg" id="sLook"></div></div>
     <div><h2>카메라</h2><div class="seg" id="sCam"></div></div>
@@ -345,19 +367,21 @@ function build() {
 }
 
 // ---------- 보이기, 강조 ----------
-let selPart = null;
+let selPart = null, loc = null;   // loc: 목록에서 골라 장착 위치를 표시 중인 부품
 const GLOW = new THREE.Color(0xff8a00), SEL = new THREE.Color(0xe8251a), NONE = new THREE.Color(0);
 function applyVis() {
-  const ghost = st.look === 'ghost', b = st.view === 'build';
+  const ghost = st.look === 'ghost', b = st.view === 'build', spot = b && !!loc;
   for (const m of meshes) {
     const u = m.userData, shell = u.g.shell;
     let vis = shell ? st.look !== 'bare' : true;
     if (b && u.stage > st.stage) vis = false;
     m.visible = vis;
-    const mat = m.material, see = shell && ghost;
-    mat.transparent = see || u.g.rgba[3] < 1; mat.opacity = see ? 0.22 : u.g.rgba[3]; mat.depthWrite = !see;
+    // 장착 위치를 표시하는 동안에는 고른 부품만 또렷하게, 나머지는 비쳐 보이게
+    const sel = selPart && u.part === selPart, now = b && u.stage === st.stage && !spot;
+    const glass = shell && ghost, fade = spot && !sel, see = glass || fade;
+    const mat = m.material;
+    mat.transparent = see || u.g.rgba[3] < 1; mat.opacity = glass ? 0.22 : fade ? 0.3 : u.g.rgba[3]; mat.depthWrite = !see;
     m.castShadow = !see && !u.flat;
-    const sel = selPart && u.part === selPart, now = b && u.stage === st.stage;
     mat.emissive.copy(sel ? SEL : now ? GLOW : NONE);
     mat.emissiveIntensity = sel ? 0.55 : now ? 0.35 : 0;
     mat.needsUpdate = true;
@@ -528,22 +552,26 @@ function drawStage() {
   $('stage').innerHTML = `<h3>${s.n}. ${esc(s.title)}</h3><p>${esc(s.goal)}</p>${fig}
     <h2>작업</h2><ol>${s.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
     <h2>확인할 것</h2><ul>${s.check.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${tbl}
-    <h2>이번 단계 부품 (누르면 정보)</h2><div class="chips">${ps.map(p => `<button data-p="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>${ext}`;
+    <h2>이번 단계 부품 (누르면 장착 위치)</h2><div class="chips">${ps.map(p => `<button data-p="${esc(p.id)}" aria-pressed="${p.id === selPart}">${esc(p.name)}</button>`).join('')}</div>${ext}`;
   $('hStage').textContent = `${s.n} / ${NST}단계`;
   $('hStageName').textContent = s.title;
   $('prev').disabled = st.stage <= 1; $('next').disabled = st.stage >= NST;
   $('next').textContent = st.stage >= NST ? '완성' : '다음 단계';
+  for (const x of $('plist').children) x.classList.toggle('now', PART[x.dataset.p].stage === st.stage);
+  if (selPart && PART[selPart] && !$('info').hidden) $('infoGo').textContent = goLabel(PART[selPart]);
   applyVis();
 }
 // 기둥 뒷면에 붙는 부품이 많은 단계는 카메라를 뒤로 돌려 보여 줌
 const STAGE_CAM = { 11: 'back', 12: 'back' };
 const goStage = k => {
   k = Math.max(1, Math.min(NST, k));
-  const moved = k !== st.stage; st.stage = k; save(); drawStage();
+  const moved = k !== st.stage; st.stage = k; save();
+  if (moved) clearLoc();   // 단계를 옮기면 장착 위치 표시는 끝
+  drawStage();
   if (moved && STAGE_CAM[k] && st.cam !== STAGE_CAM[k]) { st.cam = STAGE_CAM[k]; press($('sCam'), st.cam); save(); setCam(); }
 };
 $('steps').onclick = e => { const b = e.target.closest('button'); if (b) goStage(Number(b.dataset.v)); };
-$('stage').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) showPart(b.dataset.p, null); };
+$('stage').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) locatePart(b.dataset.p); };
 $('prev').onclick = () => goStage(st.stage - 1);
 $('next').onclick = () => goStage(st.stage + 1);
 
@@ -569,6 +597,7 @@ drawHW();
 // ---------- 부품 정보 ----------
 function showPart(pid, mesh) {
   const p = PART[pid]; if (!p) return;
+  if (loc && loc !== pid) clearLoc();
   selPart = pid;
   const g = mesh ? mesh.userData.g : DV.tilts[st.tilt].geoms.find(x => p.geoms.includes(x.name));
   $('infoKind').textContent = `${p.kind} · ${p.stage}단계 ${B.stages[p.stage - 1].title}`;
@@ -586,18 +615,152 @@ function showPart(pid, mesh) {
   const prod = hasBuy && p.buy.some(b => b.product);
   $('infoBuy').innerHTML = hasBuy ? buyLinks(p) + `<small>${prod ? '‘(상품)’ 은 웹 검색으로 찾은 상품 페이지이고, 나머지는 ' : ''}‘${esc(p.buyKeyword)}’ 검색 결과로 연결됩니다. 규격을 확인하고 고르세요.</small>` : '';
   $('infoHint').hidden = !(p.kind.startsWith('외형') && st.look === 'human');
-  $('infoGo').textContent = st.view === 'build' && st.stage === p.stage ? '이 단계 보는 중' : `${p.stage}단계 제작 화면 보기`;
-  $('infoGo').disabled = st.view === 'build' && st.stage === p.stage;
-  $('infoGo').onclick = () => { setView('build'); goStage(p.stage); showPart(pid, null); };
+  $('infoLocT').hidden = $('infoLoc').hidden = loc !== pid;
+  $('infoLoc').textContent = loc === pid ? locText(pid) : '';
+  $('infoGo').textContent = goLabel(p);
+  $('infoGo').disabled = loc === pid;
+  $('infoGo').onclick = () => locatePart(pid);
   $('info').hidden = false;
-  applyVis(); markHW();
+  applyVis(); markHW(); syncLists();
 }
-function hidePart() { selPart = null; $('info').hidden = true; applyVis(); markHW(); }
+function hidePart() { selPart = null; $('info').hidden = true; clearLoc(); applyVis(); markHW(); syncLists(); }
+function goLabel(p) {
+  return loc === p.id ? '장착 위치 표시 중' : st.view === 'build' && st.stage === p.stage ? '장착 위치 보기' : `${p.stage}단계로 가서 장착 위치 보기`;
+}
+
+// ---------- 전체 부품 목록 (지금 고른 샘플의 부품) ----------
+function drawParts() {
+  const q = $('pq').value.trim().toLowerCase();
+  const list = B.parts.filter(p => !q || p.name.toLowerCase().includes(q) || p.kind.toLowerCase().includes(q));
+  $('plist').innerHTML = list.map(p => `<button data-p="${esc(p.id)}" class="${p.stage === st.stage ? 'now' : ''}" aria-pressed="${p.id === selPart}" title="${p.stage}단계 ${esc(B.stages[p.stage - 1].title)}"><i>${p.stage}</i>${esc(p.name)}</button>`).join('');
+  $('pNone').hidden = list.length > 0;
+  $('nParts').textContent = `전체 부품 ${B.parts.length}개 · 누르면 처음 쓰이는 단계로 가서 장착 위치 표시 (숫자는 단계)`;
+}
+function syncLists() {
+  for (const x of document.querySelectorAll('#plist button, #stage .chips button')) x.setAttribute('aria-pressed', String(x.dataset.p === selPart));
+}
+$('plist').onclick = e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  const y = b.getBoundingClientRect().top;
+  locatePart(b.dataset.p);
+  $('side').scrollTop += b.getBoundingClientRect().top - y;   // 단계 설명 길이가 바뀌어도 목록은 제자리에
+};
+$('pq').oninput = drawParts;
+
+// ---------- 장착 위치 표시 ----------
+const marks = $('marks'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let anchors = [], fly = null;
+const v3 = new THREE.Vector3(), inv = new THREE.Matrix4();
+const partMeshes = pid => meshes.filter(m => m.userData.part === pid);
+// 부품이 놓인 자리(월드 좌표 상자). 좌우 가새처럼 수량만큼 따로 있는 부품은 하나씩 표시
+function partAnchors(pid) {
+  robot.updateMatrixWorld(true);
+  const ms = partMeshes(pid); if (!ms.length) return [];
+  const qty = parseInt(PART[pid].qty, 10) || 1;
+  return (qty > 1 && ms.length === qty ? ms.map(m => [m]) : [ms]).map(g => {
+    const box = new THREE.Box3(); for (const m of g) box.expandByObject(m);
+    return { meshes: g, box, c: box.getCenter(new THREE.Vector3()) };
+  });
+}
+function allBox() { const b = new THREE.Box3(); for (const a of anchors) b.union(a.box); return b; }
+// 부품 안쪽을 2 cm 간격으로 찍은 점(월드 좌표). 맞닿는 부품을 찾을 때 씀
+function lattice(m) {
+  if (m.userData.pts) return m.userData.pts;
+  const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox();
+  const bb = g.boundingBox, s = bb.getSize(new THREE.Vector3());
+  const n = [s.x, s.y, s.z].map(d => Math.max(2, Math.min(40, Math.ceil(d / 0.02) + 1))), pts = [];
+  for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) for (let k = 0; k < n[2]; k++)
+    pts.push(new THREE.Vector3(bb.min.x + s.x * i / (n[0] - 1), bb.min.y + s.y * j / (n[1] - 1), bb.min.z + s.z * k / (n[2] - 1)).applyMatrix4(m.matrixWorld));
+  return m.userData.pts = pts;
+}
+// a 의 점이 b 의 상자(5 mm 여유) 안에 들어가는지
+function touches(a, b) {
+  const bb = b.geometry.boundingBox || (b.geometry.computeBoundingBox(), b.geometry.boundingBox), E = 0.005;
+  inv.copy(b.matrixWorld).invert();
+  return lattice(a).some(p => { v3.copy(p).applyMatrix4(inv); return v3.x > bb.min.x - E && v3.x < bb.max.x + E && v3.y > bb.min.y - E && v3.y < bb.max.y + E && v3.z > bb.min.z - E && v3.z < bb.max.z + E; });
+}
+// 이 단계까지 붙은 부품 가운데 맞닿는 것의 이름(먼저 붙은 순서)
+function neighbors(pid) {
+  const p = PART[pid], mine = partMeshes(pid), found = new Set(), area = allBox().expandByScalar(0.01), ob = new THREE.Box3();
+  for (const o of meshes) {
+    const id = o.userData.part;
+    if (!id || id === pid || found.has(id) || o.userData.flat || !PART[id] || PART[id].stage > p.stage || PART[id].kind === '시험 용품') continue;
+    if (!ob.setFromObject(o).intersectsBox(area)) continue;
+    if (mine.some(m => touches(m, o) || touches(o, m))) found.add(id);
+  }
+  return [...found].sort((a, b) => PART[a].stage - PART[b].stage).map(id => PART[id].name);
+}
+const colY = () => { const c = DV.tilts[st.tilt].geoms.find(g => g.name === 'column'); return c ? c.pos[1] : 0.42; };
+function locText(pid) {
+  const p = PART[pid];
+  if (!anchors.length) return '3D 모델에는 그리지 않은 부품입니다. 이 단계의 작업 설명과 배선도를 보세요.';
+  if (p.kind === '시험 용품') return '그린 위 · 로봇 앞 타깃 라인';
+  const b = allBox(), c = b.getCenter(new THREE.Vector3()), out = [];
+  const lo = Math.max(0, Math.round(b.min.z * 100)), hi = Math.round(b.max.z * 100);
+  out.push(b.max.z < 0.12 ? '바닥 위' : hi - lo > 25 ? `바닥에서 ${lo}~${hi} cm 높이에 걸쳐` : `바닥에서 약 ${Math.round(c.z * 100)} cm 높이`);
+  if (pid !== 'column' && pid !== 'base') {
+    const dy = c.y - colY();
+    if (Math.abs(dy) > 0.06) out.push(dy < 0 ? '기둥 앞쪽(공 쪽)' : '기둥 뒤쪽');
+  }
+  const xs = anchors.map(a => a.c.x);
+  if (anchors.length > 1 && Math.max(...xs) - Math.min(...xs) > 0.08) out.push('좌우 양쪽');
+  else if (Math.abs(c.x) > 0.08 && b.max.x - b.min.x < 1) out.push(c.x > 0 ? '타깃 쪽' : '타깃 반대쪽');
+  const nb = neighbors(pid);
+  if (nb.length) out.push(`${p.kind.startsWith('외형') ? '감싸는 부품' : '맞닿는 부품'}: ${nb.slice(0, 4).join(', ')}${nb.length > 4 ? ' 등' : ''}`);
+  return out.join(' · ');
+}
+function markPart(pid) {
+  loc = pid; anchors = partAnchors(pid);
+  const more = anchors.length > 1 ? ` (${anchors.length}곳)` : '';
+  marks.innerHTML = anchors.map(() => '<div class="mk"></div>').join('') + (anchors.length ? `<div class="mkL">${esc(PART[pid].name)} 장착 위치${more}</div>` : '');
+  $('tip').hidden = true; $('info').classList.add('loc');
+  placeMarks();
+}
+function clearLoc() {
+  if (!loc) return;
+  loc = null; anchors = []; fly = null; marks.innerHTML = '';
+  $('tip').hidden = st.view !== 'build'; $('info').classList.remove('loc');
+  $('infoLocT').hidden = $('infoLoc').hidden = true;
+  if (selPart && PART[selPart] && !$('info').hidden) { $('infoGo').disabled = false; $('infoGo').textContent = goLabel(PART[selPart]); }
+}
+// 표시 고리와 이름표를 화면 좌표로 옮김(매 프레임)
+function placeMarks() {
+  if (!anchors.length) return;
+  const w = view.clientWidth, h = view.clientHeight, els = marks.children, L = els[anchors.length];
+  let first = true;
+  anchors.forEach((a, i) => {
+    v3.copy(a.c).project(camera);
+    const on = v3.z < 1 && a.meshes.some(m => m.visible), x = (v3.x * 0.5 + 0.5) * w, y = (-v3.y * 0.5 + 0.5) * h;
+    els[i].hidden = !on;
+    els[i].style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    if (on && first) { first = false; L.style.transform = `translate(${Math.max(100, Math.min(w - 100, x)).toFixed(1)}px,${Math.max(76, y).toFixed(1)}px) translate(-50%,-100%)`; }
+  });
+  L.hidden = first;
+}
+// 부품이 가운데 오도록 카메라를 옮김. 기둥 뒤에 붙는 부품은 뒤에서 봄
+function flyTo() {
+  if (!anchors.length) return;
+  const b = allBox(), c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2;
+  const dir = (c.y > colY() + 0.06 ? new THREE.Vector3(0.5, 0.8, 0.36) : new THREE.Vector3(-0.5, -0.8, 0.36)).normalize();
+  const pos = c.clone().addScaledVector(dir, Math.min(7, Math.max(1.5, 3 * r + 0.9)));
+  if (st.cam === 'follow') { st.cam = 'three'; press($('sCam'), 'three'); save(); }
+  if (still) { camera.position.copy(pos); controls.target.copy(c); controls.update(); placeMarks(); return; }
+  fly = { t: 0, p0: camera.position.clone(), a0: controls.target.clone(), p1: pos, a1: c };
+}
+// 목록에서 부품 이름을 눌렀을 때: 처음 쓰이는 단계로 가서 장착 위치를 표시
+function locatePart(pid) {
+  const p = PART[pid]; if (!p) return;
+  if (st.view !== 'build') setView('build');
+  goStage(p.stage);
+  if (p.kind.startsWith('외형') && st.look === 'bare') { st.look = 'human'; press($('sLook'), 'human'); save(); }
+  markPart(pid); showPart(pid, null); flyTo();
+  if (matchMedia('(max-width:860px)').matches) view.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+}
 $('infoX').onclick = hidePart;
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
-cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; fly = null; });
 cv.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
   const r = cv.getBoundingClientRect();
@@ -617,7 +780,7 @@ function setView(v) {
   $('hudPutt').hidden = b; $('play').hidden = b; $('hudBuild').hidden = !b; $('tip').hidden = !b;
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
   if (b) { playing = false; poseRest(); drawStage(); }
-  else { restart(); }
+  else { clearLoc(); restart(); }
   applyVis();
 }
 seg($('sView'), [['putt', '퍼팅 시뮬레이션'], ['build', '제작 단계']], 'view', () => setView(st.view));
@@ -629,10 +792,10 @@ function fixMode() {
   for (const b of $('sMode').children) { b.disabled = !ok.includes(b.dataset.v); b.title = b.disabled ? '이 샘플은 중력 릴리스만 됩니다 (웜기어는 모터로 스윙할 수 없음)' : ''; }
 }
 fixMode();
-seg($('sTilt'), Object.keys(DV.tilts).map(k => [k, k + '°']), 'tilt', () => { build(); restart(); if (selPart) showPart(selPart, null); });
+seg($('sTilt'), Object.keys(DV.tilts).map(k => [k, k + '°']), 'tilt', () => { const keep = loc; build(); restart(); if (keep) markPart(keep); if (selPart) showPart(selPart, null); });
 const SHORT = { belt3: '벨트 1:3', belt3d: '디바이스마트 벨트', direct: '직결 20°', directd: '디바이스마트 직결', nema34: 'NEMA 34', nema34d: '디바이스마트 NEMA 34', belt3o: '일반 모터+벨트', worm: '웜기어+팔' };
 seg($('sSample'), ORDER.map(k => [k, `<b>${esc(BD.samples[k].label)}</b><small>${esc(SHORT[k] || BD.samples[k].title)}</small>`]), 'drive', () => {
-  useDrive(); fixMode(); build(); drawHW();
+  useDrive(); fixMode(); clearLoc(); build(); drawHW(); drawParts();
   if (selPart && !PART[selPart]) hidePart();
   if (st.view === 'build') { drawStage(); drawCard(); } else restart();
   if (selPart) showPart(selPart, null);
@@ -660,7 +823,7 @@ const ro = new ResizeObserver(() => {
 });
 ro.observe(view);
 
-build(); setCam(); pickRun(); drawCard(); setView(st.view);
+build(); setCam(); pickRun(); drawCard(); drawParts(); setView(st.view);
 if (st.view === 'putt' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
   playing = false; $('pp').textContent = '재생';
   t = RAISE + HOLD + (impactF + 10) / D.fps; pose(t);
@@ -679,7 +842,13 @@ renderer.setAnimationLoop(now => {
     const d = follow.clone().sub(controls.target).multiplyScalar(Math.min(1, dt * 4));
     controls.target.add(d); camera.position.add(d);
   }
+  if (fly) {
+    fly.t = Math.min(1, fly.t + dt / 0.7); const k = ease(fly.t);
+    camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.a0, fly.a1, k);
+    if (fly.t >= 1) fly = null;
+  }
   controls.update();
+  placeMarks();
   renderer.render(scene, camera);
 });
 }
