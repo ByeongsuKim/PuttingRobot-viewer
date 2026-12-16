@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레일 스트라이커 퍼팅 로봇 (Rapier)</title>
+<meta name="claude:search" content="골프공을 홀에 넣는다는 목표만으로 새로 설계한 레일 스트라이커 퍼팅 로봇을 Rapier 물리 엔진으로 브라우저에서 직접 계산해 보는 페이지입니다. 홀 거리, 그린 빠르기, 옆·앞뒤 경사를 바꾸면 로봇이 조준각과 헤드 속도를 스스로 찾아 퍼팅하고, 제작 단계 화면에서는 갠트리 프레임, 회전 조준대, 리니어 레일, 벨트 구동, UNO R4 WiFi 제어까지 10단계 조립과 부품 구입처를 봅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#1f2327);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a535b,#a3acb4);--line:light-dark(#b9c1c8,#343a40);--accent:#e8251a;--bar:light-dark(#0b0d0f,#eef1f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans KR",system-ui,sans-serif;font-weight:700;margin:0;line-height:1.1}
+h1{font-size:clamp(22px,3vw,32px)}
+h2{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 8px}
+h3{font-size:22px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px max(16px,2vw);border-bottom:1px solid var(--line)}
+header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 260px}
+.view{position:relative;background:#a9cfee;min-height:320px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+.hud{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;max-width:calc(100% - 24px)}
+.hud div{background:rgba(11,13,15,.72);color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+.hud b{font-family:"Inter Tight",Inter,sans-serif;font-size:20px;font-weight:600;margin-left:4px}
+.hud .red{background:var(--accent)}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#0b0d0f;font-size:16px}
+.play{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;background:rgba(11,13,15,.72);border-radius:10px;padding:6px 8px;color:#fff}
+.play button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.play button[aria-pressed=true]{background:#fff;color:#0b0d0f}
+#tl{flex:1;accent-color:var(--accent);height:44px}
+#info{position:absolute;right:12px;top:12px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 96px);overflow-y:auto;background:var(--panel);color:var(--ink);border-radius:12px;padding:14px 16px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);border-top:4px solid var(--accent)}
+#info small{color:var(--mute);font-size:13px}
+#info h3{margin:4px 40px 10px 0}
+#info dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;margin:0 0 10px;font-size:15px}
+#info dt{color:var(--mute)}#info dd{margin:0}
+#info p{margin:0 0 10px;font-size:15px}
+#infoX{position:absolute;right:8px;top:8px;min-height:40px;width:40px;padding:0;font-size:20px;line-height:1}
+.tip{position:absolute;left:12px;bottom:12px;background:rgba(11,13,15,.72);color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;pointer-events:none}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tabs button{font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bars{display:grid;gap:4px}
+.bars button{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;align-items:center;gap:8px;padding:0 8px;text-align:left;border-color:transparent}
+.bars button[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--accent)}
+.bars i{display:block;height:12px;border-radius:3px;background:var(--bar);opacity:.85}
+.bars button[aria-pressed=true] i{background:var(--accent);opacity:1}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.res div{border-top:1px solid var(--line);padding-top:6px}
+.res small{display:block;color:var(--mute);font-size:13px}
+.res b{font-family:"Inter Tight",Inter,sans-serif;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.res em{font-style:normal;color:var(--mute);font-size:13px;margin-left:4px}
+.res .big b{color:var(--accent)}
+.steps{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+.steps button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-color:transparent;padding:0 8px}
+.steps button span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:14px}
+.steps button.done span{background:var(--line)}
+.steps button[aria-pressed=true]{background:transparent;color:var(--ink);border-color:var(--accent)}
+.steps button[aria-pressed=true] span{background:var(--accent);border-color:var(--accent);color:#fff}
+.stage{border-top:1px solid var(--line);padding-top:14px}
+.stage h3{margin-bottom:6px}
+.stage p{margin:0 0 10px}
+.stage ol,.stage ul{margin:0 0 12px;padding-left:1.3em}
+.stage li{margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{font-size:14px;padding:0 12px}
+.nav{display:flex;gap:8px}.nav button{flex:1}
+.buy{display:flex;flex-wrap:wrap;gap:4px 10px}
+.buy a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.buy small{flex-basis:100%;color:var(--mute);font-size:13px}
+.fig{display:block;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.fig img{display:block;width:100%;height:auto}
+.fig span{display:block;padding:6px 10px;font-size:13px;color:#4a535b;background:#eef1f3}
+.tbl{overflow-x:auto;margin-bottom:12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+.tbl th{color:var(--mute);font-weight:600}
+.tbl td:first-child{font-weight:700;white-space:nowrap}
+.extras{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.extras li{border-top:1px solid var(--line);padding-top:6px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.note code{font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}}
+
+.engines{display:flex;gap:4px;padding:3px;border-radius:10px;background:light-dark(#c4ccd3,#2a2f34)}
+.engines a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:2px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.2}
+.engines a b{font-size:15px;font-weight:700}
+.engines a[aria-current=page]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.engines a:not([aria-current]):hover{background:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.08))}
+.engines a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(11,13,15,.8);color:#fff;border-radius:10px;padding:12px 18px;font-size:16px}
+.manual{display:grid;gap:10px;margin-top:12px}
+.manual label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;color:var(--mute)}
+.manual output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.manual input{grid-column:1/-1;accent-color:var(--accent);height:32px}
+.trace{margin:0;padding-left:1.4em;font-size:14px;display:grid;gap:3px;font-variant-numeric:tabular-nums}
+.trace li:last-child{font-weight:700}
+.res .ok b{color:#15803d}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <nav class="engines" aria-label="물리 엔진">
+      <a href="index.html"><b>MuJoCo</b>나무 퍼팅 로봇</a>
+      <a href="rapier.html" aria-current="page"><b>Rapier</b>레일 스트라이커</a>
+    </nav>
+    <h1>레일 스트라이커</h1>
+    <div class="seg tabs" id="sView"></div>
+    <p id="lede">목표만 놓고 새로 설계한 로봇입니다. 공 바로 위에서 레일을 돌려 조준하고, 헤드가 일직선으로 달려 공을 칩니다. 물리는 브라우저 안에서 Rapier 가 매번 새로 계산합니다.</p>
+  </header>
+  <section class="view" id="view">
+    <canvas id="cv" aria-label="레일 스트라이커 3D 장면. 부품을 클릭하면 정보가 나옵니다."></canvas>
+    <div class="load" id="load">3D 라이브러리와 Rapier 물리 엔진을 불러오는 중…</div>
+    <div class="hud" id="hudPutt">
+      <div class="red" id="phase">준비</div>
+      <div>시간<b id="hT">0.00</b> s</div>
+      <div>헤드<b id="hV">0.00</b> m/s</div>
+      <div>공 이동<b id="hD">0.00</b> m</div>
+      <div>조준<b id="hA">0.0</b>°</div>
+    </div>
+    <div class="hud" id="hudBuild" hidden>
+      <div class="red" id="hStage">1단계</div>
+      <div id="hStageName"></div>
+    </div>
+    <div class="busy" id="busy" hidden>Rapier 로 계산 중…</div>
+    <div class="play" id="play">
+      <button id="pp" aria-label="재생 또는 일시정지">재생</button>
+      <input id="tl" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div class="seg" id="spd"></div>
+    </div>
+    <div class="tip" id="tip" hidden>주황색으로 빛나는 것이 이번 단계에 새로 붙는 부품입니다. 클릭하면 정보가 나옵니다.</div>
+    <div id="info" hidden role="dialog" aria-labelledby="infoName">
+      <button id="infoX" aria-label="부품 정보 닫기">×</button>
+      <small id="infoKind"></small>
+      <h3 id="infoName"></h3>
+      <dl>
+        <dt>규격</dt><dd id="infoSpec"></dd>
+        <dt>치수</dt><dd id="infoSize"></dd>
+        <dt>수량</dt><dd id="infoQty"></dd>
+        <dt id="infoBuyT">구입처</dt><dd id="infoBuy" class="buy"></dd>
+      </dl>
+      <p id="infoNote"></p>
+      <button id="infoGo"></button>
+    </div>
+  </section>
+  <aside>
+    <div id="pPutt">
+      <div><h2>세기와 조준</h2><div class="seg" id="sMode"></div></div>
+      <div class="manual" id="manual" hidden>
+        <label>헤드 속도 <output id="oSpeed"></output><input type="range" id="rSpeed" min="0.4" max="2.8" step="0.01"></label>
+        <label>조준 (+ 는 왼쪽) <output id="oAim"></output><input type="range" id="rAim" min="-10" max="10" step="0.05"></label>
+        <button id="fromRobot">로봇 계산값 가져오기</button>
+      </div>
+      <div style="margin-top:18px"><h2>홀 거리와 필요한 헤드 속도 (평지 해석식)</h2><div class="bars" id="sDist"></div></div>
+      <div style="margin-top:18px"><h2>그린 빠르기</h2><div class="seg" id="sStimp"></div></div>
+      <div style="margin-top:18px"><h2>옆 경사 (공이 휘는 쪽)</h2><div class="seg" id="sSy"></div></div>
+      <div style="margin-top:18px"><h2>앞뒤 경사</h2><div class="seg" id="sSx"></div></div>
+      <div style="margin-top:18px">
+        <h2>이번 퍼팅 결과 (괄호는 해석식 예상값)</h2>
+        <div class="res" id="res"></div>
+      </div>
+      <div style="margin-top:18px" id="traceBox">
+        <h2>로봇이 세기와 조준을 찾은 과정</h2>
+        <ol class="trace" id="trace"></ol>
+      </div>
+    </div>
+    <div id="pBuild" hidden>
+      <h2 id="nSteps">완성까지의 단계</h2>
+      <ol class="steps" id="steps"></ol>
+      <div class="stage" id="stage"></div>
+      <div class="nav"><button id="prev">이전 단계</button><button id="next">다음 단계</button></div>
+    </div>
+    <div><h2>보기</h2><div class="seg" id="sLook"></div></div>
+    <div><h2>카메라</h2><div class="seg" id="sCam"></div></div>
+    <p class="note" id="note"></p>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script type="module" src="rapier/app.js"></script>
+</body>
+</html>

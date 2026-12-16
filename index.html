@@ -124,6 +124,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .warn{border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:12px}
 .bars button.over span:first-child::after{content:" ⚠";color:var(--accent)}
 .bars button.over i{background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.55) 4px 7px)}
+.engines{display:flex;gap:4px;padding:3px;border-radius:10px;background:light-dark(#c4ccd3,#2a2f34)}
+.engines a{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:2px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.2}
+.engines a b{font-size:15px;font-weight:700}
+.engines a[aria-current=page]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.engines a:not([aria-current]):hover{background:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.08))}
+.engines a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}}
 </style>
@@ -131,6 +137,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <body>
 <div class="app">
   <header>
+    <nav class="engines" aria-label="물리 엔진">
+      <a href="index.html" aria-current="page"><b>MuJoCo</b>나무 퍼팅 로봇</a>
+      <a href="rapier.html"><b>Rapier</b>레일 스트라이커</a>
+    </nav>
     <h1>나무 퍼팅 로봇</h1>
     <div class="seg tabs" id="sView"></div>
     <p id="lede">어깨·팔이 한 덩어리로 회전축 하나에 매달려 진자처럼 칩니다. 끌어서 돌리고, 휠로 확대하고, 부품을 클릭해 보세요. 폰에서는 한 손가락으로 돌리고, 두 손가락으로 확대·이동하거나 오른쪽 아래 버튼을 쓰세요.</p>
