@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>나무 퍼팅 로봇 시뮬레이션</title>
-<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오는 조립 안내서이자 부품 카탈로그입니다. 오른쪽 위에서 구동 방식 샘플 다섯 가지(NEMA 23 + 1:3 벨트 감속, NEMA 23 직결 백스윙 20도, NEMA 34 직결, 일반 NEMA 23 + TB6600 + 벨트, 웜기어 + 들어 올리는 팔)를 바꿔 보며 모터 토크로 들 수 있는 백스윙과 부품 차이를 비교하고, 오른쪽 아래 표에서 샘플별로 사야 할 하드웨어의 대략 가격과 상품 링크를 봅니다. 폰에서는 한 손가락으로 회전, 두 손가락으로 확대와 이동을 하고, 화면 오른쪽 아래의 회전·이동·확대·축소·처음 시점 버튼으로도 시점을 바꿉니다.">
+<meta name="claude:search" content="사람 모습을 한 나무 퍼팅 로봇을 3D로 보는 페이지입니다. 퍼팅 화면에서는 구동 방식, 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 베이스부터 서보 걸쇠, 적외선 공 감지, 보조배터리 전원과 배선, 아두이노와 라즈베리파이, 외형 커버까지 13단계로 로봇이 조립되는 모습과 배선도, 핀 배치표를 봅니다. 부품을 클릭하면 규격, 치수, 수량, 쓰임과 쇼핑몰 검색 링크가 나오는 조립 안내서이자 부품 카탈로그입니다. 오른쪽 위에서 구동 방식 샘플 여덟 가지(NEMA 23 + 1:3 벨트 감속, NEMA 23 직결 백스윙 20도, NEMA 34 직결, 일반 NEMA 23 + TB6600 + 벨트, 웜기어 + 들어 올리는 팔, 그리고 샘플1·2·3 을 디바이스마트 스텝모터로 바꾼 샘플1-1·2-1·3-1)를 바꿔 보며 모터 토크로 들 수 있는 백스윙과 부품 차이를 비교하고, 오른쪽 아래 표에서 샘플별로 사야 할 하드웨어의 대략 가격과 상품 링크를 봅니다. 폰에서는 한 손가락으로 회전, 두 손가락으로 확대와 이동을 하고, 화면 오른쪽 아래의 회전·이동·확대·축소·처음 시점 버튼으로도 시점을 바꿉니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -205,7 +205,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
     <div><h2>외형</h2><div class="seg" id="sLook"></div></div>
     <div><h2>카메라</h2><div class="seg" id="sCam"></div></div>
-    <p class="note">시뮬레이션: MuJoCo. 스팀프 10 그린, 34인치 퍼터, 라이각 70°, 홀 표시 3 m. 백스윙을 들어 올리는 동작은 보여 주기용 연출이고, 꼭대기부터가 시뮬레이션 결과입니다. 치수는 모델 기준(틸트 0°)이며, 외형 커버 재료는 제안입니다. 구입처는 쇼핑몰 검색 결과와 일부 상품 페이지 링크입니다. 구동 방식 샘플 1~5 는 모터와 연결 방식만 다르고 진자는 같습니다. 샘플5 의 들어 올리는 팔은 백스윙까지만 진자와 함께 돌고, 놓은 뒤에는 그 자리에 멈춰 있습니다. 데이터는 <code>simulation/export_web.py</code>, 제작 단계와 부품은 <code>simulation/make_build_guide.py</code>로 만듭니다.</p>
+    <p class="note">시뮬레이션: MuJoCo. 스팀프 10 그린, 34인치 퍼터, 라이각 70°, 홀 표시 3 m. 백스윙을 들어 올리는 동작은 보여 주기용 연출이고, 꼭대기부터가 시뮬레이션 결과입니다. 치수는 모델 기준(틸트 0°)이며, 외형 커버 재료는 제안입니다. 구입처는 쇼핑몰 검색 결과와 일부 상품 페이지 링크입니다. 구동 방식 샘플(1~5, 1-1·2-1·3-1)은 모터와 연결 방식만 다르고 진자는 같습니다. 1-1·2-1·3-1 은 샘플1·2·3 의 해외 폐루프 모터 세트를 디바이스마트 스텝모터와 드라이버로 바꾼 것입니다. 샘플5 의 들어 올리는 팔은 백스윙까지만 진자와 함께 돌고, 놓은 뒤에는 그 자리에 멈춰 있습니다. 데이터는 <code>simulation/export_web.py</code>, 제작 단계와 부품은 <code>simulation/make_build_guide.py</code>로 만듭니다.</p>
     <div class="hw" id="hwBox"></div>
   </aside>
 </div>
@@ -494,7 +494,7 @@ function drawCard() {
     <p>${esc(smp.summary)}</p>
     <ul class="pc">${smp.pros.map(x => `<li class="pro">${esc(x)}</li>`).join('')}${smp.cons.map(x => `<li class="con">${esc(x)}</li>`).join('')}</ul>
     <p class="lift">모터로 들 수 있는 백스윙: <b>${liftTxt}</b> (틸트 ${st.tilt}°, 필요 토크 ${fmt(DV.tilts[st.tilt].est.mgl, 1)} N·m × sin 각도, 회전축 최대 ${fmt(DV.tau, 1)} N·m)</p>
-    <details><summary>다섯 샘플 다른 점 비교</summary><div class="tbl"><table><thead><tr>${cmp.head.map((h, i) => `<th class="${i === col ? 'on' : ''}">${esc(h)}</th>`).join('')}</tr></thead>
+    <details><summary>샘플 다른 점 비교</summary><div class="tbl"><table><thead><tr>${cmp.head.map((h, i) => `<th class="${i === col ? 'on' : ''}">${esc(h)}</th>`).join('')}</tr></thead>
     <tbody>${cmp.rows.map(r => `<tr>${r.map((c, i) => `<td class="${i === col ? 'on' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
   $('hSample').textContent = `${smp.label} · ${smp.title}`;
 }
@@ -618,7 +618,7 @@ function fixMode() {
 }
 fixMode();
 seg($('sTilt'), Object.keys(DV.tilts).map(k => [k, k + '°']), 'tilt', () => { build(); restart(); if (selPart) showPart(selPart, null); });
-const SHORT = { belt3: '벨트 1:3', direct: '직결 20°', nema34: 'NEMA 34', belt3o: '일반 모터+벨트', worm: '웜기어+팔' };
+const SHORT = { belt3: '벨트 1:3', belt3d: '디바이스마트 벨트', direct: '직결 20°', directd: '디바이스마트 직결', nema34: 'NEMA 34', nema34d: '디바이스마트 NEMA 34', belt3o: '일반 모터+벨트', worm: '웜기어+팔' };
 seg($('sSample'), ORDER.map(k => [k, `<b>${esc(BD.samples[k].label)}</b><small>${esc(SHORT[k] || BD.samples[k].title)}</small>`]), 'drive', () => {
   useDrive(); fixMode(); build(); drawHW();
   if (selPart && !PART[selPart]) hidePart();
