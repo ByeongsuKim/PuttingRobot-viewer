@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>어깨 진자 골퍼 · Havok 퍼팅 시뮬레이션</title>
+<meta name="claude:search" content="사람 모습을 한 퍼팅 로봇 어깨 진자 골퍼를 3D 로 보고, 브라우저 안에서 Havok 물리 엔진으로 퍼팅을 계산하는 페이지입니다. 가슴 축 하나에 어깨·팔·퍼터가 한 덩어리로 매달린 진자를 모터로 흔들어 치고, 공 둘레 원호 레일로 조준합니다. 퍼팅 시뮬레이션 화면에서는 홀 거리 1~5 m, 그린 빠르기, 옆·앞뒤 경사를 골라 로봇이 직접 조준각과 세기를 찾는 과정과 공의 굴림을 재생하고, 제작 단계 화면에서는 단계별 작업, 확인할 것, 배선 연결도와 핀 배치표, 부품을 봅니다. 부품을 클릭하면 규격, 치수, 수량, 모델 형상, 쇼핑몰 검색 링크가 나오고, 전체 부품 목록에서 이름을 누르면 그 부품이 처음 쓰이는 단계로 가서 장착 위치를 표시합니다. 외형은 사람 모습, 반투명, 기구만, 물리 충돌체로 바꿔 볼 수 있고, 폰에서는 화면 오른쪽 아래 버튼으로 시점을 바꿉니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="proto/viewer.css">
+</head>
+<body>
+<div class="app" id="app"><p class="note" style="padding:16px">3D 라이브러리와 Havok 물리 엔진을 불러오는 중…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script type="module" src="havok/app.js"></script>
+</body>
+</html>

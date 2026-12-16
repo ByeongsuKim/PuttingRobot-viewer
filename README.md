@@ -11,6 +11,12 @@
 - **제작 단계**: 13단계로 조립되는 모습, 작업 순서, 확인할 것, 배선도와 핀 배치표를 보여 줍니다.
 - 부품을 클릭하면 이름, 규격, 치수, 수량과 구입처(쇼핑몰 검색과 일부 상품 페이지) 링크가 나옵니다.
 
-왼쪽 위 탭으로 두 로봇을 오갑니다. **MuJoCo · 나무 퍼팅 로봇** 은 미리 계산한 결과를 재생하고, **Rapier · 레일 스트라이커** ([rapier.html](https://byeongsukim.github.io/PuttingRobot-viewer/rapier.html)) 는 목표만 놓고 새로 설계한 로봇을 Rapier 물리 엔진으로 브라우저에서 바로 계산합니다.
+왼쪽 위 탭으로 네 로봇을 오갑니다. **MuJoCo · 나무 퍼팅 로봇** 은 미리 계산한 결과를 재생하고, 나머지 셋은 브라우저에서 물리 엔진으로 바로 계산합니다.
+
+- **Rapier · 레일 스트라이커** ([rapier.html](https://byeongsukim.github.io/PuttingRobot-viewer/rapier.html)): 목표만 놓고 새로 설계한 갠트리 + 직선 레일 로봇
+- **Havok · 어깨 진자 골퍼** ([havok.html](https://byeongsukim.github.io/PuttingRobot-viewer/havok.html)): 사람 모습, 가슴 축 하나에 어깨·팔·퍼터가 매달린 진자
+- **Jolt · 평행 팔 골퍼** ([jolt.html](https://byeongsukim.github.io/PuttingRobot-viewer/jolt.html)): 사람 모습, 두 팔이 평행사변형을 이뤄 퍼터가 평행 이동
+
+세 탭 모두 퍼팅 시뮬레이션(로봇이 조준·세기를 직접 찾음), 제작 단계, 부품 클릭 정보와 구입처, 전체 부품 목록과 장착 위치 표시, 폰용 시점 버튼이 있습니다.
 
 이 저장소는 보기 전용 사본입니다. 원본은 비공개 프로젝트 저장소의 `web/` 폴더이며, 거기서 바뀌면 이곳에 다시 복사합니다.
