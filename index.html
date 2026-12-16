@@ -539,6 +539,7 @@ $('next').onclick = () => goStage(st.stage + 1);
 
 // ---------- 구입할 하드웨어 (오른쪽 맨 아래) ----------
 const won = x => Math.round(x).toLocaleString('ko-KR');
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1svZCRqMcRmBPyQ8IyTZuJnYFnvdGEnGDhzoMfDPkcZA/edit';
 const hwLink = r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.shop)}</a>`;
 function drawHW() {
   const H = B.hw, smp = BD.samples[st.drive];
@@ -546,7 +547,8 @@ function drawHW() {
     <p>나무·퍼터·외형 재료는 뺐습니다. 가격은 VAT 포함, 2026-12-15 조회값이며 배송비는 별도입니다. ‘어림’은 세 쇼핑몰에서 상품을 못 찾았거나 가격이 표시되지 않은 것이고, 링크는 검색 결과입니다. 링크를 누르면 상품 페이지가 새 창으로 열립니다.</p>
     <div class="tbl"><table><thead><tr><th>부품</th><th>수량</th><th>대략 가격</th><th>구입처</th></tr></thead>
     <tbody>${H.rows.map(r => `<tr data-parts="${esc(r.parts.join(' '))}"><td>${esc(r.name)}<small>${esc(r.item)}${r.note ? ' · ' + esc(r.note) : ''}</small></td><td class="n">${r.qty}</td><td class="n">${won(r.qty * r.price)}원${r.approx ? '<small>어림</small>' : ''}</td><td>${hwLink(r)}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td>합계</td><td></td><td class="n">약 ${won(H.total)}원</td><td></td></tr></tfoot></table></div>`;
+    <tfoot><tr><td>합계</td><td></td><td class="n">약 ${won(H.total)}원</td><td></td></tr></tfoot></table></div>
+    <p>샘플별 구입 목록 (구글 시트): <a href="${SHEET_URL}" target="_blank" rel="noopener" style="word-break:break-all">${SHEET_URL}</a></p>`;
   markHW();
 }
 function markHW() {
