@@ -2938,7 +2938,7 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
       "name": "승압 컨버터 20→36V",
@@ -2951,7 +2951,7 @@ window.PUTT_BUILD = {
        "e_boost"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인 (대신 1200W 부스트 9,900원)"
      },
      {
       "name": "전해 콘덴서 1000 µF 63V",
@@ -3046,16 +3046,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -3072,33 +3072,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -3106,17 +3106,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -3129,7 +3129,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -3142,7 +3142,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -3168,15 +3168,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -3207,7 +3207,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -3220,15 +3220,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -3246,7 +3246,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -3259,7 +3259,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -3281,15 +3281,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -3307,11 +3307,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -3325,10 +3325,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 509918,
+    "total": 532730,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
@@ -5963,7 +5963,7 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
       "name": "전해 콘덴서 2200 µF 35V",
@@ -6058,16 +6058,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -6084,33 +6084,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -6118,17 +6118,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -6141,7 +6141,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -6154,7 +6154,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -6180,15 +6180,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -6219,7 +6219,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -6232,15 +6232,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -6258,7 +6258,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -6271,7 +6271,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -6293,15 +6293,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -6319,11 +6319,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -6337,10 +6337,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 455509,
+    "total": 478321,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
@@ -9015,7 +9015,7 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
       "name": "승압 컨버터 20→36V",
@@ -9028,7 +9028,7 @@ window.PUTT_BUILD = {
        "e_boost"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인 (대신 1200W 부스트 9,900원)"
      },
      {
       "name": "전해 콘덴서 1000 µF 63V",
@@ -9123,16 +9123,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -9149,33 +9149,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -9183,17 +9183,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -9206,7 +9206,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -9219,7 +9219,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -9245,15 +9245,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -9284,7 +9284,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -9297,15 +9297,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -9323,7 +9323,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -9336,7 +9336,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -9358,15 +9358,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -9384,11 +9384,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -9402,10 +9402,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 476558,
+    "total": 499370,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
@@ -12088,7 +12088,7 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
       "name": "승압 컨버터 20→36V",
@@ -12101,7 +12101,7 @@ window.PUTT_BUILD = {
        "e_boost"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인 (대신 1200W 부스트 9,900원)"
      },
      {
       "name": "전해 콘덴서 1000 µF 63V",
@@ -12196,16 +12196,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -12222,33 +12222,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -12256,17 +12256,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -12279,7 +12279,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -12292,7 +12292,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -12318,15 +12318,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -12357,7 +12357,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -12370,15 +12370,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -12396,7 +12396,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -12409,7 +12409,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -12431,15 +12431,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -12457,11 +12457,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -12475,10 +12475,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 429738,
+    "total": 452550,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
@@ -15155,20 +15155,20 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
-      "name": "승압 컨버터 20→48V 200W",
-      "item": "DC-DC 승압 컨버터 200W",
+      "name": "승압 컨버터 20→48V",
+      "item": "20A 1200W DC-DC 부스트 컨버터",
       "qty": 1,
-      "price": 32000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=DC-DC%20%EC%8A%B9%EC%95%95%20%EC%BB%A8%EB%B2%84%ED%84%B0%20200W",
+      "price": 9900,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15382258",
       "parts": [
        "e_boost"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "입출력 전압 범위 확인 (20V → 48V)"
      },
      {
       "name": "전해 콘덴서 1000 µF 100V",
@@ -15263,16 +15263,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -15289,33 +15289,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -15323,17 +15323,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -15346,7 +15346,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -15359,7 +15359,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -15385,15 +15385,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -15424,7 +15424,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -15437,15 +15437,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -15463,7 +15463,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -15476,7 +15476,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -15498,15 +15498,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -15524,11 +15524,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -15542,10 +15542,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 620418,
+    "total": 621130,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
@@ -18230,20 +18230,20 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
-      "name": "승압 컨버터 20→48V 200W",
-      "item": "DC-DC 승압 컨버터 200W",
+      "name": "승압 컨버터 20→48V",
+      "item": "20A 1200W DC-DC 부스트 컨버터",
       "qty": 1,
-      "price": 32000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=DC-DC%20%EC%8A%B9%EC%95%95%20%EC%BB%A8%EB%B2%84%ED%84%B0%20200W",
+      "price": 9900,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15382258",
       "parts": [
        "e_boost"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "입출력 전압 범위 확인 (20V → 48V)"
      },
      {
       "name": "전해 콘덴서 1000 µF 100V",
@@ -18338,16 +18338,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -18364,33 +18364,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -18398,17 +18398,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -18421,7 +18421,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -18434,7 +18434,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -18460,15 +18460,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -18499,7 +18499,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -18512,15 +18512,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -18538,7 +18538,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -18551,7 +18551,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -18573,15 +18573,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -18599,11 +18599,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -18617,10 +18617,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 550938,
+    "total": 551650,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
@@ -21177,7 +21177,7 @@ window.PUTT_BUILD = {
        "e_driver"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인 (대신 TB6600 [DRI0043] 35,200원)"
      },
      {
       "name": "모터 풀리 HTD 5M 20T",
@@ -21255,7 +21255,7 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
       "name": "전해 콘덴서 2200 µF 35V",
@@ -21350,16 +21350,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -21376,33 +21376,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -21410,17 +21410,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -21433,7 +21433,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -21446,7 +21446,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -21472,15 +21472,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -21511,7 +21511,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -21524,15 +21524,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -21550,7 +21550,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -21563,7 +21563,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -21585,15 +21585,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -21611,11 +21611,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -21629,10 +21629,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 380489,
+    "total": 403301,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
@@ -24275,7 +24275,7 @@ window.PUTT_BUILD = {
        "e_hook_servo"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "DC 모터 드라이버",
@@ -24366,7 +24366,7 @@ window.PUTT_BUILD = {
        "encoder"
       ],
       "approx": false,
-      "note": "600P/R 대신 400P/R"
+      "note": "600P/R 대신 400P/R. 디바이스마트 ENAB400-C 는 69,300원"
      },
      {
       "name": "필로우 블록 베어링 KP08",
@@ -24448,16 +24448,16 @@ window.PUTT_BUILD = {
      },
      {
       "name": "틸트 고정 손잡이 볼트 M6",
-      "item": "M6 손잡이 볼트",
+      "item": "오각 노브볼트 M6x30",
       "qty": 2,
-      "price": 2000,
-      "shop": "네이버쇼핑 검색",
-      "url": "https://search.shopping.naver.com/search/all?query=M6%20%EC%86%90%EC%9E%A1%EC%9D%B4%20%EB%B3%BC%ED%8A%B8",
+      "price": 660,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=10911392",
       "parts": [
        "tilt_knob"
       ],
-      "approx": true,
-      "note": ""
+      "approx": false,
+      "note": "받침판 인서트 너트 깊이에 맞춰 길이 선택"
      },
      {
       "name": "M6 볼트 (걸림 핀·클램프)",
@@ -24474,33 +24474,33 @@ window.PUTT_BUILD = {
      },
      {
       "name": "M6 나비너트 (그립 클램프)",
-      "item": "철 나비너트 M6",
+      "item": "나비 너트 - M6",
       "qty": 4,
-      "price": 66,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=41970",
+      "price": 44,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=1330965",
       "parts": [],
       "approx": false,
       "note": ""
      },
      {
       "name": "걸쇠 복귀 스프링",
-      "item": "인장 스프링 1.5Ø/14Ø/60mm",
+      "item": "인장 코일 스프링 8505",
       "qty": 1,
-      "price": 3570,
-      "shop": "엘레파츠",
-      "url": "https://www.eleparts.co.kr/goods/view?no=18220875",
+      "price": 1980,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15296403",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "치수 확인 (약하면 엘레파츠 1.5Ø/14Ø/60mm)"
      },
      {
       "name": "걸쇠 서보 MG996R",
-      "item": "아두이노 서보 모터 MG996R 13KG",
+      "item": "MG996R 호환 서보모터 180도 [VLT-MT056]",
       "qty": 1,
-      "price": 6600,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016333391",
+      "price": 7260,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961062",
       "parts": [
        "e_servo"
       ],
@@ -24508,17 +24508,17 @@ window.PUTT_BUILD = {
       "note": ""
      },
      {
-      "name": "보조배터리 PD 65W",
-      "item": "엑티몬 PD65W 30000mAh",
+      "name": "보조배터리 PD 100W",
+      "item": "Coms PD PPS 100W 보조배터리 20000mAh [UB459]",
       "qty": 1,
-      "price": 49940,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P017109527",
+      "price": 80080,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15815126",
       "parts": [
        "e_powerbank"
       ],
       "approx": false,
-      "note": ""
+      "note": "20V 출력 확인. 더 싸게: 아이씨뱅큐 엑티몬 PD65W 49,940원"
      },
      {
       "name": "PD 트리거 보드 20V",
@@ -24531,7 +24531,7 @@ window.PUTT_BUILD = {
        "e_pd_trigger"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절, 입고 확인"
      },
      {
       "name": "퓨즈와 퓨즈 홀더",
@@ -24544,7 +24544,7 @@ window.PUTT_BUILD = {
        "e_fuse"
       ],
       "approx": true,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "강압 컨버터 5V",
@@ -24570,15 +24570,15 @@ window.PUTT_BUILD = {
        "e_estop"
       ],
       "approx": false,
-      "note": "반품 불가 상품"
+      "note": "반품 불가 상품, 디바이스마트 품절"
      },
      {
       "name": "USB-C PD 100W 케이블",
-      "item": "Coms USB 3.1 Type C PD 100W E-Marker 1m",
+      "item": "Coms USB 3.1 Type C PD 케이블 1M 100W 5A E-Marker [IF793]",
       "qty": 1,
-      "price": 10780,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013035856",
+      "price": 6050,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15816280",
       "parts": [
        "e_wires_power"
       ],
@@ -24609,7 +24609,7 @@ window.PUTT_BUILD = {
        "e_arduino"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "적외선 공 감지 센서",
@@ -24622,15 +24622,15 @@ window.PUTT_BUILD = {
        "e_ir_sensor"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "원점 센서 (포토 인터럽터)",
-      "item": "(PP-A257) 포토인터럽터 모듈",
+      "item": "포토 인터럽터 모듈 KY-010 [VLT-LCM019]",
       "qty": 1,
-      "price": 880,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016191900",
+      "price": 1210,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15959474",
       "parts": [
        "e_home_sensor"
       ],
@@ -24648,7 +24648,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 없음"
      },
      {
       "name": "점퍼선",
@@ -24661,7 +24661,7 @@ window.PUTT_BUILD = {
        "e_wires_signal"
       ],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 품절"
      },
      {
       "name": "케이블 타이",
@@ -24683,15 +24683,15 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P013974134",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트는 176,000원 (구매대행)"
      },
      {
       "name": "안전 스위치 (커버 토글)",
-      "item": "조명 토글 스위치(커버 포함) 레드 [3218]",
+      "item": "Illuminated Toggle Switch with Cover - Red [ada-3218]",
       "qty": 1,
-      "price": 6710,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P013153082",
+      "price": 7920,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
       "parts": [],
       "approx": false,
       "note": "LED 12V용"
@@ -24709,11 +24709,11 @@ window.PUTT_BUILD = {
      },
      {
       "name": "각도 표시 OLED 1.3인치",
-      "item": "아두이노 OLED 1.3인치 128x64 I2C",
+      "item": "아두이노 1.3인치 OLED 4핀 I2C 모듈 (WHITE) [VLT-OL002]",
       "qty": 1,
-      "price": 9900,
-      "shop": "아이씨뱅큐",
-      "url": "https://www.icbanq.com/P016195904",
+      "price": 9460,
+      "shop": "디바이스마트",
+      "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
       "parts": [],
       "approx": false,
       "note": ""
@@ -24727,10 +24727,10 @@ window.PUTT_BUILD = {
       "url": "https://www.icbanq.com/P016383262",
       "parts": [],
       "approx": false,
-      "note": ""
+      "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
-    "total": 359739,
+    "total": 382551,
     "skip": {
      "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
      "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
