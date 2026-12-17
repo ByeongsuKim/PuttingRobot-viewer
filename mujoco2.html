@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나무 퍼팅 로봇 2 시뮬레이션</title>
+<meta name="claude:search" content="나무 퍼팅 로봇의 모터, 벨트, 엔코더, 드라이버, 아두이노, 보조배터리를 사람 모습 커버 안으로 옮겨 다시 설계한 나무 퍼팅 로봇 2 를 3D로 보는 페이지입니다. 모터를 회전축 옆에 눕혀 1:3 벨트로 돌리고, 기둥과 베이스 대신 다리 기둥과 등뼈 기둥으로 서며, 비상정지 버튼만 모자 위로 나옵니다. 퍼팅 화면에서는 구동 방식 샘플 세 가지(NEMA 23 폐루프, 산요덴키 NEMA 23 + TB6600, 일반 NEMA 23 + TB6600, 모두 1:3 벨트), 회전축 틸트, 백스윙 각도를 골라 MuJoCo로 계산한 스트로크와 공의 굴림을 재생하고, 제작 단계 화면에서는 13단계 조립 과정과 배선도, 핀 배치표, 부품 정보와 구입처, 전체 부품 목록과 장착 위치를 봅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mujoco/viewer.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <nav class="engines" aria-label="물리 엔진">
+      <a href="index.html"><b>MuJoCo</b>나무 퍼팅 로봇</a>
+      <a href="mujoco2.html" aria-current="page"><b>MuJoCo 2</b>나무 퍼팅 로봇 2</a>
+      <a href="rapier.html"><b>Rapier</b>레일 스트라이커</a>
+      <a href="havok.html"><b>Havok</b>어깨 진자 골퍼</a>
+      <a href="jolt.html"><b>Jolt</b>평행 팔 골퍼</a>
+    </nav>
+    <h1>나무 퍼팅 로봇 2</h1>
+    <div class="seg tabs" id="sView"></div>
+    <p id="lede">나무 퍼팅 로봇의 진자는 그대로 두고, 밖으로 튀어나와 있던 모터·벨트·전자 장치를 몸 안에 넣었습니다. 외형을 ‘반투명’으로 바꾸면 안이 보입니다. 끌어서 돌리고, 휠로 확대하고, 부품을 클릭해 보세요.</p>
+    <div class="seg samp" id="sSample" role="group" aria-label="구동 방식 샘플"></div>
+  </header>
+  <section class="view" id="view">
+    <canvas id="cv" aria-label="퍼팅 로봇 3D 장면. 부품을 클릭하면 정보가 나옵니다."></canvas>
+    <div class="load" id="load">3D 라이브러리를 불러오는 중…</div>
+    <div id="marks" aria-hidden="true"></div>
+    <div class="hud" id="hudPutt">
+      <div class="red" id="phase">준비</div>
+      <div id="hSample"></div>
+      <div>시간<b id="hT">0.00</b> s</div>
+      <div>스윙 각도<b id="hQ">0.0</b>°</div>
+      <div>공 이동<b id="hD">0.00</b> m</div>
+    </div>
+    <div class="hud" id="hudBuild" hidden>
+      <div class="red" id="hStage">1단계</div>
+      <div id="hStageName"></div>
+    </div>
+    <div class="pad" id="pad" role="group" aria-label="시점 조작">
+      <div class="hint" id="padHint">한 손가락: 회전 · 두 손가락: 벌리면 확대, 함께 끌면 이동</div>
+      <div class="row" role="group" aria-label="한 손가락으로 끌 때">
+        <button id="padRot" aria-pressed="true">회전</button>
+        <button id="padPan" aria-pressed="false">이동</button>
+      </div>
+      <div class="row">
+        <button id="padIn" aria-label="확대"><b>+</b></button>
+        <button id="padOut" aria-label="축소"><b>−</b></button>
+        <button id="padHome" aria-label="처음 시점으로">처음</button>
+      </div>
+    </div>
+    <div class="play" id="play">
+      <button id="pp" aria-label="재생 또는 일시정지">재생</button>
+      <input id="tl" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
+      <div class="seg" id="spd"></div>
+    </div>
+    <div class="tip" id="tip" hidden>주황색으로 빛나는 것이 이번 단계에 새로 붙는 부품입니다. 클릭하면 정보가 나옵니다.</div>
+    <div id="info" hidden role="dialog" aria-labelledby="infoName">
+      <button id="infoX" aria-label="부품 정보 닫기">×</button>
+      <small id="infoKind"></small>
+      <h3 id="infoName"></h3>
+      <dl>
+        <dt>규격</dt><dd id="infoSpec"></dd>
+        <dt>치수</dt><dd id="infoSize"></dd>
+        <dt>수량</dt><dd id="infoQty"></dd>
+        <dt>모델 형상</dt><dd id="infoGeom"></dd>
+        <dt id="infoLocT" hidden>장착 위치</dt><dd id="infoLoc" hidden></dd>
+        <dt>대략 가격</dt><dd id="infoPrice"></dd>
+        <dt id="infoBuyT">검색</dt><dd id="infoBuy" class="buy"></dd>
+      </dl>
+      <p id="infoNote"></p>
+      <p class="note" id="infoHint" hidden>안쪽 나무 부품을 클릭하려면 외형을 ‘반투명’이나 ‘나무 기구만’으로 바꾸세요.</p>
+      <button id="infoGo"></button>
+    </div>
+  </section>
+  <aside id="side">
+    <div class="card" id="sampCard"></div>
+    <div id="pPutt">
+      <div><h2>구동 방식</h2><div class="seg" id="sMode"></div></div>
+      <div style="margin-top:18px"><h2>회전축 틸트</h2><div class="seg" id="sTilt"></div></div>
+      <div style="margin-top:18px"><h2>백스윙 각도와 공 이동 거리</h2><div class="bars" id="sAng"></div></div>
+      <div style="margin-top:18px">
+        <h2>이번 퍼팅 결과 (괄호는 해석식 예상값)</h2>
+        <div class="res" id="res"></div>
+        <div class="warn" id="warn" hidden></div>
+      </div>
+    </div>
+    <div id="pBuild" hidden>
+      <h2 id="nSteps">완성까지의 단계</h2>
+      <ol class="steps" id="steps"></ol>
+      <div class="stage" id="stage"></div>
+      <div class="nav"><button id="prev">이전 단계</button><button id="next">다음 단계</button></div>
+      <div class="all">
+        <h2 id="nParts">전체 부품</h2>
+        <input id="pq" type="search" placeholder="부품 이름으로 찾기" aria-label="부품 이름으로 찾기" autocomplete="off">
+        <div class="plist" id="plist"></div>
+        <p class="note" id="pNone" hidden>그 이름이 들어간 부품이 없습니다.</p>
+      </div>
+    </div>
+    <div><h2>외형</h2><div class="seg" id="sLook"></div></div>
+    <div><h2>카메라</h2><div class="seg" id="sCam"></div></div>
+    <p class="note">시뮬레이션: MuJoCo. 스팀프 10 그린, 34인치 퍼터, 라이각 70°, 홀 표시 3 m. 백스윙을 들어 올리는 동작은 보여 주기용 연출이고, 꼭대기부터가 시뮬레이션 결과입니다. 진자(회전축, 어깨 바, 팔, 클램프, 퍼터)는 나무 퍼팅 로봇과 같고, 가로 보강대만 손목 위로 내려 거리가 1~2% 다릅니다. 모델 점검으로 퍼터·공 감지 센서(매트 속)·비상정지 버튼 말고는 모든 부품이 커버 안에 있고, 스윙 -40~40° 와 틸트 0~20° 에서 흔들리는 어깨·팔 커버가 고정 커버에 닿지 않는 것을 확인했습니다. 회전축에 모터를 직결하는 샘플(2·2-1·3·3-1)과 웜기어 샘플5 는 모터가 등 뒤로 나와 이 탭에 없습니다. 치수는 모델 기준(틸트 0°)이고, 외형 커버 재료는 제안입니다. 데이터는 <code>simulation/export_web2.py</code>, 제작 단계와 부품은 <code>simulation/make_build_guide2.py</code>로 만듭니다.</p>
+    <div class="hw" id="hwBox"></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data2.js"></script>
+<script src="build2.js"></script>
+<script>window.PUTT_PAGE = { store: 'puttbot2', stageCam: { 10: 'back', 11: 'back', 12: 'back' }, short: { belt3: '폐루프+벨트', belt3d: '디바이스마트 벨트', belt3o: '일반 모터+벨트' } };</script>
+<script src="mujoco/viewer.js"></script>
+</body>
+</html>

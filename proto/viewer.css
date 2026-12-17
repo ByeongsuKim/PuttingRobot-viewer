@@ -144,3 +144,4 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .trace li:last-child{font-weight:700}
 .res .ok b{color:#15803d}
 .fig img{background:#fff}
+@media(max-width:600px){.engines{flex-basis:100%;overflow-x:auto;scrollbar-width:none}.engines a{flex:none;white-space:nowrap}}

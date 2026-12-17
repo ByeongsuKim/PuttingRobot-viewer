@@ -100,6 +100,8 @@ function layout(cfg) {
     <p class="note" id="note"></p>
     <div class="hw" id="hwBox"></div>
   </aside>`;
+  // 폰처럼 좁은 화면에서는 엔진 탭이 옆으로 밀리므로 지금 탭이 보이게 함
+  { const nv = document.querySelector('.engines'), cur = nv && nv.querySelector('[aria-current]'); if (nv && cur && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = cur.offsetLeft - (nv.clientWidth - cur.offsetWidth) / 2; }
 }
 
 // 핀 배치표로 그린 배선 연결도 (SVG)
