@@ -41,6 +41,7 @@ scene.fog = new THREE.Fog(0xa9cfee, 14, 34);
 const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 100);
 camera.up.set(0, 0, 1);
 const controls = new THREE.OrbitControls(camera, cv);
+window.__viewer = { camera, controls };   // 시험용 (카메라 위치 확인)
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.495;
 controls.minDistance = 0.4; controls.maxDistance = 20;
@@ -107,9 +108,11 @@ function build() {
   swingRoot.matrixAutoUpdate = false; liftRoot.matrixAutoUpdate = false;
   robot.add(swingRoot, ballRoot, liftRoot); meshes = [];
   for (const g of T.geoms) {
-    const geo = geoOf(g); if (!geo) continue;
-    const c = new THREE.Color().setRGB(g.rgba[0], g.rgba[1], g.rgba[2]).convertSRGBToLinear();
-    const mat = new THREE.MeshStandardMaterial({ color: c, roughness: g.shell ? 0.75 : 0.6, metalness: /shaft|head|axle|bearing|bolt|flange|encoder|pulley|coupling|collar/.test(g.name) && !g.shell ? 0.6 : 0, transparent: g.rgba[3] < 1, opacity: g.rgba[3] });
+    // 실제 부품 모양 (parts3d.js): 모터·드라이버·보드 등은 규격대로 그린 모양, 없으면 물리 모델의 상자·원기둥
+    const real = st.real !== false && window.PARTS3D ? PARTS3D.mujoco(g, T.geoms, st.drive) : null;
+    const geo = real || geoOf(g); if (!geo) continue;
+    const c = real ? new THREE.Color(1, 1, 1) : new THREE.Color().setRGB(g.rgba[0], g.rgba[1], g.rgba[2]).convertSRGBToLinear();
+    const mat = new THREE.MeshStandardMaterial({ color: c, vertexColors: !!real, roughness: g.shell ? 0.75 : real ? 0.5 : 0.6, metalness: real ? 0.3 : /shaft|head|axle|bearing|bolt|flange|encoder|pulley|coupling|collar/.test(g.name) && !g.shell ? 0.6 : 0, transparent: g.rgba[3] < 1, opacity: g.rgba[3] });
     const m = new THREE.Mesh(geo, mat);
     m.position.fromArray(g.pos);
     m.quaternion.set(g.quat[1], g.quat[2], g.quat[3], g.quat[0]);

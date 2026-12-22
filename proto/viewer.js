@@ -250,6 +250,26 @@ export async function start(cfg) {
   const REST = Object.fromEntries(Object.keys(RB.groups).map(k => [k, G[k].position.clone()]));
   const local = (p, grp) => (RB.local || grp === 'ball') ? (grp === 'ball' ? [0, 0, 0] : p) : p.map((x, i) => x - ABS[grp][i]);
   const meshes = [], Y = new THREE.Vector3(0, 1, 0);
+  // 실제 부품 모양 (parts3d.js). g.look: 모양 이름, g.z: 기본 Z(축·부품 면)가 갈 방향 ('+x' 등), g.o: 모양 옵션
+  // 알루미늄 프로파일 상자는 저절로 T 홈 단면으로 그림
+  function realGeo(g, p) {
+    const R = window.PARTS3D; if (!R) return null;
+    if (g.t === 'box') {
+      let look = g.look, z = g.z;
+      if (!look && /프로파일/.test(p.buyKeyword || '')) {
+        const s = [...g.size].sort((a, b) => a - b);
+        if (Math.abs(s[0] - 0.02) < 0.001 && (Math.abs(s[1] - 0.02) < 0.001 || Math.abs(s[1] - 0.04) < 0.001) && s[2] > 0.05) {
+          look = 'profile'; z = '+' + 'xyz'[g.size.indexOf(s[2])];
+        }
+      }
+      return look ? R.make(look, g.size, z || '+z', g.x, g.o || {}) : null;
+    }
+    if (g.t === 'cyl' && g.look) {
+      const ax = g.axis || 'y', size = { x: [g.h, 2 * g.r, 2 * g.r], y: [2 * g.r, g.h, 2 * g.r], z: [2 * g.r, 2 * g.r, g.h] }[ax];
+      return R.make(g.look, size, (g.zs || '+') + ax, undefined, g.o || {});
+    }
+    return null;
+  }
   function makeGeo(g) {
     if (g.t === 'box') return new THREE.BoxGeometry(...g.size);
     if (g.t === 'cyl') {
@@ -273,8 +293,9 @@ export async function start(cfg) {
     if (g.rx) m.rotation.x = g.rx;
   }
   for (const p of parts) for (const g of p.geoms) {
-    const mat = new THREE.MeshStandardMaterial({ color: g.color, roughness: 0.55, metalness: METAL.includes(g.color) ? 0.55 : 0.05, side: g.flat ? THREE.DoubleSide : THREE.FrontSide });
-    const m = new THREE.Mesh(makeGeo(g), mat);
+    const real = realGeo(g, p);
+    const mat = new THREE.MeshStandardMaterial({ color: real ? 0xffffff : g.color, vertexColors: !!real, roughness: real ? 0.5 : 0.55, metalness: real ? 0.3 : METAL.includes(g.color) ? 0.55 : 0.05, side: g.flat ? THREE.DoubleSide : THREE.FrontSide });
+    const m = new THREE.Mesh(real || makeGeo(g), mat);
     place(m, g);
     m.castShadow = !g.flat; m.receiveShadow = !g.flat;
     m.userData = { part: p.id, stage: p.stage, kind: p.kind, g, shell: !!g.shell, flat: !!g.flat };
@@ -826,5 +847,5 @@ export async function start(cfg) {
     renderer.render(scene, camera);
   });
   // 확인용
-  window.__viewer = { st, get run() { return run; }, locatePart, setView, goStage };
+  window.__viewer = { st, get run() { return run; }, locatePart, setView, goStage, camera, controls };
 }
