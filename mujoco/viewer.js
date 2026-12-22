@@ -571,8 +571,15 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { hidePart(); return; }
   // 제작 단계 ←/→: 단계 버튼 등을 누른 뒤(포커스가 버튼에 있어도) 동작. 글자 입력칸·슬라이더에서는 원래 동작
   const tg = e.target, typing = tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
+  // 퍼팅 장면에서 ← : 완성 바로 앞 제작 단계(NST-1)로
+  if (st.view === 'putt' && e.key === 'ArrowLeft' && !typing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    e.preventDefault(); setView('build'); goStage(NST - 1); return;
+  }
   if (st.view === 'build' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !typing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-    e.preventDefault(); goStage(st.stage + (e.key === 'ArrowRight' ? 1 : -1)); return;
+    e.preventDefault();
+    if (e.key === 'ArrowRight' && st.stage >= NST) setView('putt'); // 완성 단계에서 → : 퍼팅 장면으로
+    else goStage(st.stage + (e.key === 'ArrowRight' ? 1 : -1));
+    return;
   }
   if (tg !== document.body) return;
   if (e.code === 'Space' && st.view === 'putt') { e.preventDefault(); $('pp').click(); }
