@@ -534,7 +534,7 @@ cv.addEventListener('pointerup', e => {
 function setView(v) {
   st.view = v; press($('sView'), v);
   const b = v === 'build';
-  $('pPutt').hidden = b; $('pBuild').hidden = !b;
+  $('pPutt').hidden = b; $('pBuild').hidden = !b; if ($('stepNav')) $('stepNav').hidden = !b;
   $('hudPutt').hidden = b; $('play').hidden = b; $('hudBuild').hidden = !b; $('tip').hidden = !b;
   if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
   if (b) { playing = false; poseRest(); drawStage(); }
@@ -569,9 +569,13 @@ $('pp').onclick = () => {
 $('tl').oninput = e => { t = dur * e.target.value / 1000; playing = false; $('pp').textContent = '재생'; pose(t); };
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { hidePart(); return; }
-  if (e.target !== document.body) return;
+  // 제작 단계 ←/→: 단계 버튼 등을 누른 뒤(포커스가 버튼에 있어도) 동작. 글자 입력칸·슬라이더에서는 원래 동작
+  const tg = e.target, typing = tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
+  if (st.view === 'build' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !typing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    e.preventDefault(); goStage(st.stage + (e.key === 'ArrowRight' ? 1 : -1)); return;
+  }
+  if (tg !== document.body) return;
   if (e.code === 'Space' && st.view === 'putt') { e.preventDefault(); $('pp').click(); }
-  if (st.view === 'build' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); goStage(st.stage + (e.key === 'ArrowRight' ? 1 : -1)); }
 });
 addEventListener('hashchange', () => { const v = location.hash === '#build' ? 'build' : 'putt'; if (v !== st.view) setView(v); });
 

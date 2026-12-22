@@ -8,6 +8,7 @@
 //                      퍼터가 기울지 않고 평행 이동해서 헤드 면이 늘 타깃을 봄
 // 좌표: x = 홀 방향, y = 왼쪽(로봇 쪽), z = 위 (m). 공 자리가 원점. 형상 위치는 조준 0°, 팔이 수직인 자세 기준.
 import { P, X, KIND, box, cyl, sph, rod, arc, COLOR as C } from './parts.js';
+import { golferPrices } from './prices.js';
 
 const { F, M, E, T, S } = KIND, CK = KIND.C;
 const rad = d => d * Math.PI / 180;
@@ -335,7 +336,7 @@ export function makeGolfer(type, Sim) {
   const flyDir = c => (c.y > 0.64 ? [0.45, 0.9, 0.35] : [-0.45, -0.85, 0.35]);
 
   return {
-    np: 2, groups, pose, rest, headX, parts, stages, PIN_TABLE, phys, axisLines, cams, sideOf, flyDir,
+    np: 2, groups, pose, rest, headX, parts, stages, PIN_TABLE, phys, axisLines, cams, sideOf, flyDir, prices: golferPrices(par),
     stageCam: { 2: 'three', 7: 'back', 8: 'back', 9: 'back' },
     lidarAt: [x0 + 0.106, 0.25, 1.36],
     phases: ['백스윙', '백스윙 꼭대기', '다운스윙', '팔로스루'],

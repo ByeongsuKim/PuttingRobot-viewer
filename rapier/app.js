@@ -2,11 +2,12 @@
 import * as S from './sim.js';
 import { parts, stages, BACK, PIN_TABLE } from './robot.js';
 import { start } from '../proto/viewer.js';
+import { PRICES_RAPIER } from '../proto/prices.js';
 
 const RAPIER_URL = 'https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs';
 
 const robot = {
-  np: 1, local: true, parts, stages, PIN_TABLE,
+  np: 1, local: true, parts, stages, PIN_TABLE, prices: PRICES_RAPIER,
   // 형상 위치는 묶음 기준 좌표: aim 은 공 자리를 지나는 수직축으로 돌고, car 는 레일 방향으로 달림
   groups: { aim: { parent: 'world', at: [0, 0, 0] }, car: { parent: 'aim', at: [-BACK, 0, 0] } },
   pose: (G, v) => { G.car.position.x = -BACK + v[0]; },
@@ -46,5 +47,5 @@ start({
     cons: ['사람 모습과는 거리가 멂', '프레임이 공을 둘러싸 공을 놓을 때 손이 프레임 안으로 들어가야 함', '헤드 무게(350 g)가 가벼워 캐리지 속도 오차가 공 속도에 그대로 옮겨짐'],
     facts: `캐리지·헤드 <b>${S.HEAD_M * 1000} g</b>, 가속 구간 ${S.STROKE * 1000} mm, 벨트 모터 최대 ${S.MAX_FORCE} N`,
   },
-  note: R => `물리: Rapier ${R.version ? R.version() : '0.21'} (WebAssembly), 1/480 s 간격, 설정을 바꿀 때마다 브라우저에서 새로 계산합니다. 그린은 홀이 뚫린 삼각 메시, 헤드는 리니어 관절(최대 힘 ${S.MAX_FORCE} N) 위의 상자, 헤드 질량 ${S.HEAD_M * 1000} g, 반발 계수 ${S.FACE_E}. Rapier 에는 굴림 저항이 없어서, 공이 굴러갈 때 스팀프 값에서 구한 저항력을 따로 겁니다. 경사는 중력 방향을 기울여 넣었습니다. 깃대는 거리 측정 장면에만 보이고 물리에는 없습니다. 구입처는 쇼핑몰 검색 결과 링크입니다.`,
+  note: R => `물리: Rapier ${R.version ? R.version() : '0.21'} (WebAssembly), 1/480 s 간격, 설정을 바꿀 때마다 브라우저에서 새로 계산합니다. 그린은 홀이 뚫린 삼각 메시, 헤드는 리니어 관절(최대 힘 ${S.MAX_FORCE} N) 위의 상자, 헤드 질량 ${S.HEAD_M * 1000} g, 반발 계수 ${S.FACE_E}. Rapier 에는 굴림 저항이 없어서, 공이 굴러갈 때 스팀프 값에서 구한 저항력을 따로 겁니다. 경사는 중력 방향을 기울여 넣었습니다. 깃대는 거리 측정 장면에만 보이고 물리에는 없습니다. 구입 표 가격은 2026-12-21 에 조사한 대략 값이고(일부 어림), 부품 정보의 구입처는 쇼핑몰 검색 결과 링크입니다.`,
 });

@@ -649,7 +649,7 @@ window.PUTT_BUILD = {
       "승압 컨버터에 20V 를 넣고 출력을 36V 로 맞춥니다. 드라이버를 연결하기 전에 테스터로 확인합니다.",
       "모터 드라이버를 기둥 뒷면에 붙이고 모터 선 4가닥(A+ A− B+ B−)과 모터 엔코더 선을 연결합니다.",
       "배선도대로 20V → 퓨즈 → 비상정지 접점1 → 승압 컨버터(36V) → 드라이버 V+ 로 잇고, 드라이버 입력에 1000 µF 63V 콘덴서를 극성에 맞게 답니다.",
-      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 라즈베리파이·서보 전원으로 씁니다."
+      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 아두이노·서보 전원으로 씁니다."
      ],
      "check": [
       "전원을 넣기 전에 테스터로 20V·36V·5V 극성과 단락 확인",
@@ -729,7 +729,7 @@ window.PUTT_BUILD = {
      ],
      "image": {
       "src": "wiring-diagram.svg",
-      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 라즈베리파이, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
+      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
      }
     },
     {
@@ -901,89 +901,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -994,7 +1046,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -1002,7 +1054,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -1911,7 +1963,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -2019,7 +2071,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -2371,90 +2423,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -2472,36 +2490,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -2521,10 +2677,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -2810,11 +2966,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -3274,12 +3443,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -3290,7 +3461,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -3301,7 +3474,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -3312,7 +3487,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -3323,18 +3500,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 532730,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   },
   "belt3d": {
@@ -3956,89 +4130,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -4049,7 +4275,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -4057,7 +4283,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -4961,7 +5187,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -5069,7 +5295,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -5385,90 +5611,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -5486,36 +5678,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -5535,10 +5865,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -5823,11 +6153,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -6286,12 +6629,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -6302,7 +6647,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -6313,7 +6660,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -6324,7 +6673,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -6335,18 +6686,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 478321,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   },
   "direct": {
@@ -6742,7 +7090,7 @@ window.PUTT_BUILD = {
       "승압 컨버터에 20V 를 넣고 출력을 36V 로 맞춥니다. 드라이버를 연결하기 전에 테스터로 확인합니다.",
       "모터 드라이버를 기둥 뒷면에 붙이고 모터 선 4가닥(A+ A− B+ B−)과 모터 엔코더 선을 연결합니다.",
       "배선도대로 20V → 퓨즈 → 비상정지 접점1 → 승압 컨버터(36V) → 드라이버 V+ 로 잇고, 드라이버 입력에 1000 µF 63V 콘덴서를 극성에 맞게 답니다.",
-      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 라즈베리파이·서보 전원으로 씁니다."
+      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 아두이노·서보 전원으로 씁니다."
      ],
      "check": [
       "전원을 넣기 전에 테스터로 20V·36V·5V 극성과 단락 확인",
@@ -6822,7 +7170,7 @@ window.PUTT_BUILD = {
      ],
      "image": {
       "src": "wiring-diagram.svg",
-      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 라즈베리파이, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
+      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
      }
     },
     {
@@ -6994,89 +7342,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -7087,7 +7487,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -7095,7 +7495,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -8000,7 +8400,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -8108,7 +8508,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -8460,90 +8860,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -8561,36 +8927,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -8610,10 +9114,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -8900,11 +9404,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -9351,12 +9868,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -9367,7 +9886,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -9378,7 +9899,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -9389,7 +9912,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -9400,18 +9925,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 499370,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   },
   "directd": {
@@ -9808,7 +10330,7 @@ window.PUTT_BUILD = {
       "승압 컨버터에 20V 를 넣고 출력을 36V 로 맞춥니다. 드라이버를 연결하기 전에 테스터로 확인합니다.",
       "모터 드라이버를 기둥 뒷면에 붙이고 모터 선 4가닥(A+ A− B+ B−)을 연결합니다. 전류 딥스위치를 모터 정격에 맞춥니다.",
       "배선도대로 20V → 퓨즈 → 비상정지 접점1 → 승압 컨버터(36V) → 드라이버 V+ 로 잇고, 드라이버 입력에 1000 µF 63V 콘덴서를 극성에 맞게 답니다.",
-      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 라즈베리파이·서보 전원으로 씁니다."
+      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 아두이노·서보 전원으로 씁니다."
      ],
      "check": [
       "전원을 넣기 전에 테스터로 20V·36V·5V 극성과 단락 확인",
@@ -9888,7 +10410,7 @@ window.PUTT_BUILD = {
      ],
      "image": {
       "src": "wiring-diagram.svg",
-      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 라즈베리파이, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
+      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
      }
     },
     {
@@ -10060,89 +10582,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -10153,7 +10727,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -10161,7 +10735,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -11061,7 +11635,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -11169,7 +11743,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -11521,90 +12095,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -11622,36 +12162,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -11671,10 +12349,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -11961,11 +12639,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -12424,12 +13115,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -12440,7 +13133,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -12451,7 +13146,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -12462,7 +13159,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -12473,18 +13172,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 452550,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   },
   "nema34": {
@@ -12881,7 +13577,7 @@ window.PUTT_BUILD = {
       "승압 컨버터에 20V 를 넣고 출력을 48V 로 맞춥니다. 드라이버를 연결하기 전에 테스터로 확인합니다.",
       "모터 드라이버를 기둥 뒷면에 붙이고 모터 선 4가닥(A+ A− B+ B−)과 모터 엔코더 선을 연결합니다.",
       "배선도대로 20V → 퓨즈 → 비상정지 접점1 → 승압 컨버터(48V) → 드라이버 V+ 로 잇고, 드라이버 입력에 1000 µF 100V 콘덴서를 극성에 맞게 답니다.",
-      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 라즈베리파이·서보 전원으로 씁니다."
+      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 아두이노·서보 전원으로 씁니다."
      ],
      "check": [
       "전원을 넣기 전에 테스터로 20V·48V·5V 극성과 단락 확인",
@@ -12962,7 +13658,7 @@ window.PUTT_BUILD = {
      ],
      "image": {
       "src": "wiring-diagram.svg",
-      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 라즈베리파이, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
+      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
      }
     },
     {
@@ -13134,89 +13830,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -13227,7 +13975,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -13235,7 +13983,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -14140,7 +14888,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -14248,7 +14996,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -14600,90 +15348,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -14701,36 +15415,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -14750,10 +15602,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -15040,11 +15892,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -15491,12 +16356,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -15507,7 +16374,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -15518,7 +16387,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -15529,7 +16400,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -15540,18 +16413,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 621130,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   },
   "nema34d": {
@@ -15949,7 +16819,7 @@ window.PUTT_BUILD = {
       "승압 컨버터에 20V 를 넣고 출력을 48V 로 맞춥니다. 드라이버를 연결하기 전에 테스터로 확인합니다.",
       "모터 드라이버를 기둥 뒷면에 붙이고 모터 선 4가닥(A+ A− B+ B−)을 연결합니다. 전류 딥스위치를 모터 정격에 맞춥니다.",
       "배선도대로 20V → 퓨즈 → 비상정지 접점1 → 승압 컨버터(48V) → 드라이버 V+ 로 잇고, 드라이버 입력에 1000 µF 100V 콘덴서를 극성에 맞게 답니다.",
-      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 라즈베리파이·서보 전원으로 씁니다."
+      "강압 컨버터 출력을 5.1V 로 맞춘 뒤 아두이노·서보 전원으로 씁니다."
      ],
      "check": [
       "전원을 넣기 전에 테스터로 20V·48V·5V 극성과 단락 확인",
@@ -16030,7 +16900,7 @@ window.PUTT_BUILD = {
      ],
      "image": {
       "src": "wiring-diagram.svg",
-      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 라즈베리파이, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
+      "alt": "퍼팅 로봇 배선도: 보조배터리, PD 트리거, 퓨즈, 비상정지, 승압 컨버터, 폐루프 드라이버, 모터, 강압 컨버터, 아두이노, 엔코더, 적외선 센서, 원점 센서, 서보"
      }
     },
     {
@@ -16202,89 +17072,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -16295,7 +17217,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -16303,7 +17225,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -17203,7 +18125,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -17311,7 +18233,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -17663,90 +18585,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -17764,36 +18652,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -17813,10 +18839,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -18103,11 +19129,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -18566,12 +19605,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -18582,7 +19623,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -18593,7 +19636,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -18604,7 +19649,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -18615,18 +19662,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 551650,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   },
   "belt3o": {
@@ -19248,89 +20292,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -19341,7 +20437,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -19349,7 +20445,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -20253,7 +21349,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -20361,7 +21457,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -20677,90 +21773,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -20778,36 +21840,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -20827,10 +22027,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -21115,11 +22315,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -21578,12 +22791,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -21594,7 +22809,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -21605,7 +22822,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -21616,7 +22835,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -21627,18 +22848,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 403301,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   },
   "worm": {
@@ -22276,89 +23494,141 @@ window.PUTT_BUILD = {
         "서보 제어 (걸쇠 열기·닫기)"
        ],
        [
+        "D11",
+        "안전 스위치 (다른 쪽은 GND)",
+        "INPUT_PULLUP, 켜면 LOW → 모터 동작 허용"
+       ],
+       [
+        "A0",
+        "채널 버튼 ▲ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A1",
+        "채널 버튼 ▼ (다른 쪽은 GND)",
+        "INPUT_PULLUP, 누르면 LOW"
+       ],
+       [
+        "A4 (SDA)",
+        "TF-Luna 3번 핀 SDA, OLED SDA",
+        "I2C 데이터 (TF-Luna 0x10, OLED 0x3C)"
+       ],
+       [
+        "A5 (SCL)",
+        "TF-Luna 4번 핀 SCL, OLED SCL",
+        "I2C 클록"
+       ],
+       [
         "5V",
-        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC",
+        "엔코더 VCC, 적외선 센서 VCC, 원점 센서 VCC, TF-Luna 1번 핀",
         "센서 전원 (서보는 강압 5V 에서 직접)"
        ],
        [
-        "GND",
-        "모든 센서·서보 GND, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
-        "공통 접지"
+        "3.3V",
+        "OLED VCC",
+        "I2C 풀업을 3.3V 로 둠 (TF-Luna 통신 전압)"
        ],
        [
-        "USB",
-        "라즈베리파이 USB",
-        "전원 + 시리얼 통신 (파이 없이 쓸 때는 강압 5V → 5V 핀)"
+        "GND",
+        "모든 센서·서보·스위치 GND, TF-Luna 2번·5번 핀, 드라이버 PUL−·DIR−·ENA−, 강압 컨버터 GND",
+        "공통 접지 (TF-Luna 5번 핀 GND = I2C 모드)"
+       ],
+       [
+        "5V 핀 / USB",
+        "강압 컨버터 5V / 컴퓨터 USB",
+        "평소 전원은 강압 5V, USB 는 프로그램을 올릴 때만"
        ]
       ]
      }
     },
     {
      "n": 12,
-     "title": "라즈베리파이와 카메라 (자동 퍼팅)",
-     "goal": "카메라로 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다.",
+     "title": "거리 센서와 조작부 (자동 퍼팅)",
+     "goal": "TF-Luna 로 홀까지 거리를 재고, 그 거리에 맞는 백스윙으로 스스로 퍼팅합니다. 조작 상자에서 안전 스위치를 켜고 채널을 고릅니다.",
      "steps": [
-      "카메라 지지대를 틸트 측판에 붙이고 카메라 모듈을 머리 자리에 공을 내려다보게 답니다.",
-      "라즈베리파이를 기둥 뒷면 아두이노 위에 붙이고, CSI 케이블로 카메라, USB 로 아두이노와 잇습니다. 파이 전원은 강압 컨버터 5V 입니다.",
-      "자동 퍼팅 순서: ① 카메라가 공과 홀을 찾아 거리를 잼 → ② 보정표에서 백스윙 각도를 골라 아두이노에 보냄 → ③ 아두이노가 모터로 진자를 그 각도까지 들어 유지 → ④ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동) → ⑤ 공이 멈춘 위치를 재서 보정표 갱신",
+      "거리 센서 지지대를 틸트 측판에 붙이고, 끝 받침에 TF-Luna 를 머리 왼쪽(홀 쪽)에 렌즈가 홀을 수평으로 보게 답니다. 5번 핀(CFG)을 GND 에 이어 I2C 모드로 씁니다.",
+      "조작 상자(100 × 100 × 70)를 베이스 뒤 오른쪽에 고정하고, 윗면에 OLED 창, 안전 스위치, 채널 버튼 ▲▼ 구멍을 냅니다. 상자 선은 기둥 뒷면을 따라 아두이노로 보냅니다.",
+      "핀 배치표대로 잇습니다. TF-Luna 와 OLED 는 I2C(A4·A5)를 같이 쓰고, OLED 전원은 3.3V 입니다. 안전 스위치는 D11, 채널 버튼은 A0·A1 입니다.",
+      "홀에 깃대나 흰 표적판을 세워 TF-Luna 가 그것까지의 거리를 재게 합니다. 센서와 공 자리의 앞뒤 차이(약 8 cm)는 프로그램에서 빼 줍니다.",
+      "자동 퍼팅 순서: ① 안전 스위치를 켬 (꺼져 있으면 모터가 움직이지 않음) → ② TF-Luna 로 홀까지 거리를 잼 → ③ 고른 채널의 보정표에서 백스윙 각도를 골라 OLED 에 거리·채널·각도를 표시 → ④ 모터로 진자를 그 각도까지 들어 유지 → ⑤ 적외선 센서가 공을 1.5초 감지하면 모터 힘을 풀어 중력으로 치거나(중력 릴리스), 모터로 침(모터 구동)",
       "자동 퍼팅에서는 각도가 매번 바뀌므로 걸쇠를 젖혀 두고 모터로 유지합니다. 모터가 유지하는 동안 10~20 W 를 쓰므로 배터리 시간이 줄어듭니다."
      ],
      "check": [
-      "카메라 화면에 공 자리와 3 m 홀 표시가 모두 들어오는지",
-      "백스윙 10~35° 에서 각도별 거리를 재서 보정표를 만들었는지",
-      "통신이 끊기거나 비상정지가 눌리면 진자가 멈춘 채 있는지",
+      "TF-Luna 가 3 m 깃대까지 거리를 ±6 cm 안으로 재는지 (OLED 로 확인)",
+      "안전 스위치를 끄면 모터가 움직이지 않는지",
+      "▲▼ 로 채널이 바뀌고 OLED 에 표시되는지",
+      "백스윙 10~35° 에서 각도별 거리를 재서 채널별 보정표를 만들었는지",
+      "비상정지가 눌리면 진자가 멈춘 채 있는지",
       "보조배터리 한 번 충전으로 몇 시간 쓰는지 기록"
      ],
      "extras": [
       {
-       "name": "microSD 32GB",
-       "buyKeyword": "microSD 32GB",
+       "name": "홀 깃대 (거리 측정 표적)",
+       "buyKeyword": "퍼팅 연습 깃대",
        "buy": [
         {
-         "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
-         "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=microSD%2032GB"
-        },
-        {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=microSD%2032GB"
+         "url": "https://search.shopping.naver.com/search/all?query=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=microSD%2032GB"
+         "url": "https://www.coupang.com/np/search?q=%ED%8D%BC%ED%8C%85%20%EC%97%B0%EC%8A%B5%20%EA%B9%83%EB%8C%80"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=microSD%2032GB"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=putting%20green%20flag"
         }
        ]
       },
       {
-       "name": "라즈베리파이 방열 케이스",
-       "buyKeyword": "라즈베리파이 5 케이스 쿨러",
+       "name": "M3 볼트·스페이서 (센서·OLED 고정)",
+       "buyKeyword": "M3 볼트 스페이서 세트",
        "buy": [
         {
          "shop": "디바이스마트",
-         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "엘레파츠",
-         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "네이버쇼핑",
-         "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://search.shopping.naver.com/search/all?query=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "쿠팡",
-         "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205%20%EC%BC%80%EC%9D%B4%EC%8A%A4%20%EC%BF%A8%EB%9F%AC"
+         "url": "https://www.coupang.com/np/search?q=M3%20%EB%B3%BC%ED%8A%B8%20%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%84%9C%20%EC%84%B8%ED%8A%B8"
         },
         {
          "shop": "알리익스프레스",
-         "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205%20case%20cooler"
+         "url": "https://www.aliexpress.com/wholesale?SearchText=M3%20standoff%20kit"
+        }
+       ]
+      },
+      {
+       "name": "케이블 글랜드 (조작 상자 선 구멍)",
+       "buyKeyword": "케이블 글랜드 PG7",
+       "buy": [
+        {
+         "shop": "디바이스마트",
+         "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "엘레파츠",
+         "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "네이버쇼핑",
+         "url": "https://search.shopping.naver.com/search/all?query=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "쿠팡",
+         "url": "https://www.coupang.com/np/search?q=%EC%BC%80%EC%9D%B4%EB%B8%94%20%EA%B8%80%EB%9E%9C%EB%93%9C%20PG7"
+        },
+        {
+         "shop": "알리익스프레스",
+         "url": "https://www.aliexpress.com/wholesale?SearchText=cable%20gland%20PG7"
         }
        ]
       }
@@ -22369,7 +23639,7 @@ window.PUTT_BUILD = {
      "title": "외형 커버 (완성)",
      "goal": "사람 모습의 커버를 씌워 완성합니다. 기능에는 필요 없는 선택 단계입니다.",
      "steps": [
-      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 카메라 지지대)에 붙입니다.",
+      "머리·배·골반·다리·신발은 고정부(기둥, 베이스, 거리 센서 지지대)에 붙입니다.",
       "가슴·팔·손 커버는 흔들리는 부분에 붙으므로 가벼운 폼으로 만듭니다.",
       "배와 골반 커버는 뒤쪽을 여닫게 만들어 제어 보드와 배선에 손이 닿게 합니다.",
       "커버를 단 뒤 흔들리는 부분의 무게를 다시 재서 모델에 반영하고, 보정표를 다시 확인합니다."
@@ -22377,7 +23647,7 @@ window.PUTT_BUILD = {
      "check": [
       "커버가 스윙 중 기둥·가새·각도판·서보에 닿지 않는지",
       "커버를 단 뒤에도 정지 자세가 0도인지 (좌우 무게 균형)",
-      "머리 커버에 카메라 렌즈 구멍이 맞는지"
+      "머리 커버가 거리 센서의 렌즈를 가리지 않는지"
      ],
      "extras": [
       {
@@ -23307,7 +24577,7 @@ window.PUTT_BUILD = {
      "spec": "20000 mAh, USB-C PD 20V 3A 출력 (65W 이상 표시)",
      "size": "약 150 × 70 × 28 mm",
      "qty": "1",
-     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량이지만, 라즈베리파이를 켜 두면 그 소모(5~10 W)가 사용 시간을 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
+     "note": "전체 전원입니다. 약 74 Wh 로 퍼팅 수천 번 분량입니다. 아두이노·센서는 1 W 남짓이라, 사용 시간은 주로 모터가 진자를 들고 있는 시간이 정합니다. 18~22.5W 제품은 20V 가 나오지 않아 안 됩니다.",
      "buyKeyword": "보조배터리 20000mAh PD 65W",
      "buy": [
       {
@@ -23415,7 +24685,7 @@ window.PUTT_BUILD = {
      "spec": "DC-DC 20V → 5V, 5A",
      "size": "약 40 × 50 mm",
      "qty": "1",
-     "note": "라즈베리파이·아두이노·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
+     "note": "아두이노·센서·서보의 5V 를 만듭니다. 출력을 5.1V 로 맞춘 뒤 연결합니다. 같은 20V 에서 쓰므로 보조배터리의 저전류 자동 꺼짐을 피합니다.",
      "buyKeyword": "DC-DC 강압 컨버터 5V 5A",
      "buy": [
       {
@@ -23767,90 +25037,56 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_rpi",
+     "id": "e_lidar",
      "stage": 12,
      "kind": "전자 부품",
-     "name": "라즈베리파이",
+     "name": "거리 센서 TF-Luna",
      "geoms": [
-      "e_rpi"
+      "e_lidar",
+      "e_lidar_lens_0",
+      "e_lidar_lens_1"
      ],
-     "spec": "Raspberry Pi 4 또는 5",
-     "size": "85 × 56 mm",
+     "spec": "TF-Luna 레이저 거리 센서 (0.2~8 m, I2C 모드)",
+     "size": "35 × 21 × 12 mm",
      "qty": "1",
-     "note": "카메라로 공과 홀을 찾고, 거리에 맞는 백스윙 각도를 보정표에서 골라 아두이노에 보냅니다. 퍼팅 결과도 기록합니다.",
-     "buyKeyword": "라즈베리파이 5",
+     "note": "머리 왼쪽(홀 쪽)에서 홀 깃대를 수평으로 겨눠 거리를 잽니다. 5번 핀(CFG)을 GND 에 이으면 I2C(주소 0x10)로 동작합니다. 통신 전압은 3.3V 입니다.",
+     "buyKeyword": "TF-Luna 라이다",
      "buy": [
       {
        "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://search.shopping.naver.com/search/all?query=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%205"
+       "url": "https://www.coupang.com/np/search?q=TF-Luna%20%EB%9D%BC%EC%9D%B4%EB%8B%A4"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%205"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=TF-Luna%20lidar"
       }
      ]
     },
     {
-     "id": "e_camera",
-     "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 모듈",
-     "geoms": [
-      "e_camera",
-      "e_camera_lens"
-     ],
-     "spec": "라즈베리파이 카메라 모듈 3",
-     "size": "25 × 24 mm",
-     "qty": "1",
-     "note": "머리 자리에서 공과 그린을 내려다봅니다. 머리 커버에 렌즈 구멍을 냅니다.",
-     "buyKeyword": "라즈베리파이 카메라 모듈 3",
-     "buy": [
-      {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EB%AA%A8%EB%93%88%203"
-      },
-      {
-       "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20module%203"
-      }
-     ]
-    },
-    {
-     "id": "e_camera_post",
+     "id": "e_lidar_post",
      "stage": 12,
      "kind": "제작 부품",
-     "name": "카메라 지지대",
+     "name": "거리 센서 지지대",
      "geoms": [
-      "e_camera_post"
+      "e_lidar_post",
+      "e_lidar_bracket"
      ],
-     "spec": "알루미늄 봉 12 mm 또는 각재",
+     "spec": "알루미늄 봉 12 mm 또는 각재 + 끝에 센서 받침",
      "size": "길이 약 300 mm",
      "qty": "1",
-     "note": "틸트 측판(고정부)에 붙여 카메라가 스윙과 상관없이 멈춰 있게 합니다.",
+     "note": "틸트 측판(고정부)에 붙여 센서가 스윙과 상관없이 멈춰 있게 합니다. 머리 커버도 이 지지대에 붙습니다.",
      "buyKeyword": "알루미늄 환봉 12mm",
      "buy": [
       {
@@ -23868,36 +25104,174 @@ window.PUTT_BUILD = {
      ]
     },
     {
-     "id": "e_wires_camera",
+     "id": "e_panel",
      "stage": 12,
-     "kind": "전자 부품",
-     "name": "카메라 케이블",
-     "geoms": [],
-     "spec": "CSI 리본 케이블 (길이 50 cm 정도)",
-     "size": "",
+     "kind": "기성 부품",
+     "name": "조작 상자",
+     "geoms": [
+      "e_panel_box"
+     ],
+     "spec": "방수 하이박스 100 × 100 × 70",
+     "size": "100 × 100 × 70 mm",
      "qty": "1",
-     "note": "라즈베리파이 5 는 카메라 단자 크기가 달라 변환 케이블이 필요합니다.",
-     "buyKeyword": "라즈베리파이 카메라 케이블 50cm",
+     "note": "베이스 뒤 오른쪽에 고정하고, 윗면에 OLED·안전 스위치·채널 버튼 구멍을 냅니다.",
+     "buyKeyword": "하이박스 100x100x70",
      "buy": [
       {
-       "shop": "디바이스마트",
-       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
-       "shop": "엘레파츠",
-       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
-      },
-      {
        "shop": "네이버쇼핑",
-       "url": "https://search.shopping.naver.com/search/all?query=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://search.shopping.naver.com/search/all?query=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "쿠팡",
-       "url": "https://www.coupang.com/np/search?q=%EB%9D%BC%EC%A6%88%EB%B2%A0%EB%A6%AC%ED%8C%8C%EC%9D%B4%20%EC%B9%B4%EB%A9%94%EB%9D%BC%20%EC%BC%80%EC%9D%B4%EB%B8%94%2050cm"
+       "url": "https://www.coupang.com/np/search?q=%ED%95%98%EC%9D%B4%EB%B0%95%EC%8A%A4%20100x100x70"
       },
       {
        "shop": "알리익스프레스",
-       "url": "https://www.aliexpress.com/wholesale?SearchText=Raspberry%20Pi%20camera%20cable%2050cm"
+       "url": "https://www.aliexpress.com/wholesale?SearchText=junction%20box%20100x100x70"
+      }
+     ]
+    },
+    {
+     "id": "e_oled",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "각도 표시 OLED",
+     "geoms": [
+      "e_oled",
+      "e_oled_screen"
+     ],
+     "spec": "1.3인치 OLED, I2C 4핀 (SH1106 계열)",
+     "size": "약 35 × 33 mm",
+     "qty": "1",
+     "note": "잰 홀 거리, 고른 채널, 백스윙 각도를 보여 줍니다. VCC 를 아두이노 3.3V 에 이어 I2C 선을 3.3V 로 둡니다 (TF-Luna 와 같은 선을 씀).",
+     "buyKeyword": "1.3인치 OLED I2C",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=1.3%EC%9D%B8%EC%B9%98%20OLED%20I2C"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=1.3%20inch%20OLED%20I2C"
+      }
+     ]
+    },
+    {
+     "id": "e_arm_switch",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "안전 스위치",
+     "geoms": [
+      "e_arm_switch"
+     ],
+     "spec": "빨간 덮개 달린 토글 스위치",
+     "size": "덮개 약 18 × 26 mm",
+     "qty": "1",
+     "note": "덮개를 올리고 켜야 모터가 움직입니다. 켜짐 상태를 아두이노 D11 로 읽습니다. 모터 전원을 끊는 일은 비상정지가 맡습니다. LED 단자(12V용)는 쓰지 않아도 됩니다.",
+     "buyKeyword": "커버 토글 스위치",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=%EC%BB%A4%EB%B2%84%20%ED%86%A0%EA%B8%80%20%EC%8A%A4%EC%9C%84%EC%B9%98"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=toggle%20switch%20with%20cover"
+      }
+     ]
+    },
+    {
+     "id": "e_buttons",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "채널 버튼 ▲▼",
+     "geoms": [
+      "e_button_up",
+      "e_button_down"
+     ],
+     "spec": "16 mm 메탈 푸시 버튼 (모멘터리)",
+     "size": "지름 16 mm",
+     "qty": "2",
+     "note": "보정표 채널(그린 빠르기·매트마다 하나)을 바꿉니다. A0·A1 에서 INPUT_PULLUP 으로 읽습니다.",
+     "buyKeyword": "16mm 메탈 푸시 버튼",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=16mm%20%EB%A9%94%ED%83%88%20%ED%91%B8%EC%8B%9C%20%EB%B2%84%ED%8A%BC"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=16mm%20metal%20push%20button"
+      }
+     ]
+    },
+    {
+     "id": "e_wires_lidar",
+     "stage": 12,
+     "kind": "전자 부품",
+     "name": "센서·조작부 배선",
+     "geoms": [],
+     "spec": "4심 케이블 (I2C), 점퍼선",
+     "size": "필요한 길이",
+     "qty": "1식",
+     "note": "TF-Luna 선은 지지대를 따라, 조작 상자 선은 기둥 뒷면을 따라 아두이노로 갑니다. I2C 선은 1 m 안쪽으로 짧게 합니다.",
+     "buyKeyword": "4심 케이블",
+     "buy": [
+      {
+       "shop": "디바이스마트",
+       "url": "https://www.devicemart.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "엘레파츠",
+       "url": "https://www.eleparts.co.kr/goods/search?keyword=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "네이버쇼핑",
+       "url": "https://search.shopping.naver.com/search/all?query=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "쿠팡",
+       "url": "https://www.coupang.com/np/search?q=4%EC%8B%AC%20%EC%BC%80%EC%9D%B4%EB%B8%94"
+      },
+      {
+       "shop": "알리익스프레스",
+       "url": "https://www.aliexpress.com/wholesale?SearchText=4%20core%20cable"
       }
      ]
     },
@@ -23917,10 +25291,10 @@ window.PUTT_BUILD = {
       "h_cap_brim",
       "h_neck"
      ],
-     "spec": "제작 제안: 스티로폼 공 + 골프 모자, 카메라 렌즈 구멍",
+     "spec": "제작 제안: 스티로폼 공 + 골프 모자",
      "size": "머리 약 160 × 190 × 210 mm (모델)",
      "qty": "1",
-     "note": "카메라 지지대에 붙이므로 스윙에 영향이 없습니다.",
+     "note": "거리 센서 지지대에 붙이므로 스윙에 영향이 없습니다. 왼쪽 볼에 붙은 거리 센서의 렌즈를 가리지 않게 합니다.",
      "buyKeyword": "스티로폼 공 200mm",
      "buy": [
       {
@@ -24213,11 +25587,24 @@ window.PUTT_BUILD = {
     "e_wire_servo_2": "e_wires_signal",
     "e_wire_encoder_0": "e_wires_signal",
     "e_wire_encoder_1": "e_wires_signal",
-    "e_rpi": "e_rpi",
-    "e_camera": "e_camera",
-    "e_camera_lens": "e_camera",
-    "e_camera_post": "e_camera_post",
-    "e_wire_camera_0": "e_wires_camera",
+    "e_lidar": "e_lidar",
+    "e_lidar_lens_0": "e_lidar",
+    "e_lidar_lens_1": "e_lidar",
+    "e_lidar_post": "e_lidar_post",
+    "e_lidar_bracket": "e_lidar_post",
+    "e_panel_box": "e_panel",
+    "e_oled": "e_oled",
+    "e_oled_screen": "e_oled",
+    "e_arm_switch": "e_arm_switch",
+    "e_button_up": "e_buttons",
+    "e_button_down": "e_buttons",
+    "e_wire_lidar_0": "e_wires_lidar",
+    "e_wire_lidar_1": "e_wires_lidar",
+    "e_wire_lidar_2": "e_wires_lidar",
+    "e_wire_lidar_3": "e_wires_lidar",
+    "e_wire_panel_0": "e_wires_lidar",
+    "e_wire_panel_1": "e_wires_lidar",
+    "e_wire_panel_2": "e_wires_lidar",
     "h_head": "h_head",
     "h_eye_left": "h_head",
     "h_eye_right": "h_head",
@@ -24676,12 +26063,14 @@ window.PUTT_BUILD = {
      },
      {
       "name": "거리 센서 TF-Luna",
-      "item": "TF Luna I2C (카메라 대신, 3D 모델에는 아직 없음)",
+      "item": "TF Luna I2C",
       "qty": 1,
       "price": 41836,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P013974134",
-      "parts": [],
+      "parts": [
+       "e_lidar"
+      ],
       "approx": false,
       "note": "디바이스마트는 176,000원 (구매대행)"
      },
@@ -24692,7 +26081,9 @@ window.PUTT_BUILD = {
       "price": 7920,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15819640",
-      "parts": [],
+      "parts": [
+       "e_arm_switch"
+      ],
       "approx": false,
       "note": "LED 12V용"
      },
@@ -24703,7 +26094,9 @@ window.PUTT_BUILD = {
       "price": 4400,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=1325031",
-      "parts": [],
+      "parts": [
+       "e_buttons"
+      ],
       "approx": false,
       "note": "모멘터리·5V LED 옵션 확인"
      },
@@ -24714,7 +26107,9 @@ window.PUTT_BUILD = {
       "price": 9460,
       "shop": "디바이스마트",
       "url": "https://www.devicemart.co.kr/goods/view?no=15961063",
-      "parts": [],
+      "parts": [
+       "e_oled"
+      ],
       "approx": false,
       "note": ""
      },
@@ -24725,18 +26120,15 @@ window.PUTT_BUILD = {
       "price": 2420,
       "shop": "아이씨뱅큐",
       "url": "https://www.icbanq.com/P016383262",
-      "parts": [],
+      "parts": [
+       "e_panel"
+      ],
       "approx": false,
       "note": "디바이스마트 하이박스는 재고 1개"
      }
     ],
     "total": 382551,
-    "skip": {
-     "e_rpi": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_wires_camera": "구성에서 제외 (아두이노 + 거리 센서로 결정)",
-     "e_camera_post": "거리 센서 지지대로 씀 (재료)"
-    }
+    "skip": {}
    }
   }
  }

@@ -61,25 +61,35 @@
   <rect class="box" x="170" y="200" width="170" height="70" rx="6"/>
   <text class="hd" x="182" y="226">강압 컨버터</text><text class="pin" x="182" y="246">20V → 5V, 5A</text>
   <path class="w24" d="M230 150V200"/><path class="wg" d="M280 150V200"/>
-  <path class="w5" d="M340 235H372"/><text class="net" x="376" y="239" fill="#f08a00">5V (서보로)</text>
+  <path class="w5" d="M340 235H372"/><text class="net" x="376" y="239" fill="#f08a00">5V (아두이노·서보)</text>
 
-  <!-- 라즈베리파이 -->
-  <rect class="box" x="140" y="330" width="220" height="150" rx="6"/>
-  <text class="hd" x="156" y="380">라즈베리파이 4 또는 5</text>
-  <text class="pin" x="156" y="400">카메라로 공·홀 인식</text>
-  <text class="pin" x="156" y="418">거리 → 백스윙 각도 계산</text>
-  <text class="pin" x="210" y="348">5V</text><text class="pin" x="270" y="348">GND</text>
-  <text class="pin" x="316" y="404">USB</text>
-  <text class="pin" x="236" y="472">CSI</text>
-  <path class="w5" d="M230 270V330"/><path class="wg" d="M280 270V330"/>
-  <text class="net" x="236" y="306" fill="#f08a00">5V</text>
-  <path class="wd" d="M360 400H470"/>
-  <text class="pin" x="370" y="392">USB (전원·통신)</text>
+  <!-- 조작 상자 -->
+  <rect class="box" x="140" y="330" width="220" height="225" rx="6"/>
+  <text class="hd" x="156" y="354">조작 상자</text>
+  <text class="pin" x="156" y="374">베이스 뒤 (로봇 2: 등에 멤)</text>
+  <text class="pin" x="156" y="448">안전 스위치 (덮개 토글)</text>
+  <text class="pin" x="156" y="468">채널 버튼 ▲</text>
+  <text class="pin" x="156" y="488">채널 버튼 ▼</text>
+  <text class="pin" x="156" y="513">OLED 1.3인치 SDA</text>
+  <text class="pin" x="156" y="533">OLED SCL (I2C 0x3C)</text>
+  <text class="pin" x="156" y="549">OLED VCC</text>
+  <text class="pin" x="156" y="410" font-size="11">스위치·버튼 다른 쪽은 모두 GND</text>
+  <path class="ws" d="M360 444H470M360 464H470M360 484H470"/>
+  <path class="ws" d="M360 509H470M360 529H470"/>
+  <path class="w5" d="M360 549H470" style="stroke:#c08a00"/>
 
-  <!-- 카메라 -->
-  <rect class="box" x="20" y="540" width="170" height="60" rx="6"/>
-  <text class="hd" x="34" y="566">카메라 모듈</text><text class="pin" x="34" y="586">머리 안, 공을 내려다봄</text>
-  <path class="wd" d="M250 480V510H105V540"/>
+  <!-- 거리 센서 -->
+  <rect class="box" x="20" y="575" width="240" height="85" rx="6"/>
+  <text class="hd" x="34" y="598">거리 센서 TF-Luna</text>
+  <text class="pin" x="34" y="616">머리 왼쪽, 홀 깃대를 겨눔 (I2C 0x10)</text>
+  <text class="pin" x="34" y="634" font-size="11">1 VCC 5V · 2 GND · 3 SDA · 4 SCL</text>
+  <text class="pin" x="34" y="650" font-size="11">5 CFG → GND (I2C 모드)</text>
+  <path class="ws" d="M260 600H380V509M260 615H395V529"/>
+  <circle cx="380" cy="509" r="3.5" fill="#1d4ed8"/><circle cx="395" cy="529" r="3.5" fill="#1d4ed8"/>
+  <path class="w5" d="M260 640H290"/><text class="net" x="294" y="644" fill="#f08a00">5V</text>
+  <path class="wg" d="M260 652H290"/><text class="net" x="294" y="660" fill="#111">GND</text>
+
+  <path class="wd" d="M420 400H470"/><text class="pin" x="416" y="396" text-anchor="end">PC USB</text>
 
   <!-- 드라이버 -->
   <rect class="box" x="580" y="40" width="220" height="190" rx="6"/>
@@ -117,8 +127,9 @@
   <text class="hd" x="520" y="430">아두이노 우노</text>
   <text class="pin" x="520" y="450">모터 펄스 출력,</text>
   <text class="pin" x="520" y="468">센서 입력, 서보 제어,</text>
-  <text class="pin" x="520" y="486">안전 정지</text>
+  <text class="pin" x="520" y="486">안전 정지, 거리·화면</text>
   <text class="pin" x="476" y="404">USB</text>
+  <g class="pin" font-size="12"><text x="476" y="448">D11</text><text x="476" y="468">A0</text><text x="476" y="488">A1</text><text x="476" y="513">A4</text><text x="476" y="533">A5</text><text x="476" y="553">3.3V</text></g>
   <g class="pin" font-size="12">
     <text x="508" y="348">D9</text><text x="588" y="348">D5</text><text x="648" y="348">D6</text><text x="708" y="348">D7</text>
     <text x="702" y="374">D2</text><text x="702" y="399">D3</text><text x="702" y="464">D4</text>
@@ -181,8 +192,8 @@
     <path class="wg" d="M175 735H205"/><text x="211" y="739">GND (같은 이름끼리 모두 연결)</text>
     <path class="ws" d="M410 735H440"/><text x="446" y="739">신호</text>
     <path class="wm" d="M495 735H525"/><text x="531" y="739">모터 코일</text>
-    <path class="wd" d="M605 735H635"/><text x="641" y="739">기성 케이블 (USB-C·USB·CSI·모터 엔코더)</text>
+    <path class="wd" d="M605 735H635"/><text x="641" y="739">기성 케이블 (USB-C·USB·모터 엔코더)</text>
   </g>
   <text x="20" y="772" font-size="12" fill="#4a535b">폐루프 드라이버 입력이 24V 이상이라 비상정지와 드라이버 사이에 승압 컨버터(150W↑)를 꼭 넣습니다. 출력을 먼저 맞추고 드라이버를 잇습니다. 서보는 강압 컨버터 5V 에서 직접 받습니다.</text>
-  <text x="20" y="788" font-size="12" fill="#4a535b">비상정지를 누르면 접점1이 모터 전원을 끊고 접점2가 열려 D9 가 HIGH 가 됩니다. 아두이노·파이는 같은 20V 에서 강압해 써서 보조배터리 저전류 자동 꺼짐을 피합니다.</text>
+  <text x="20" y="788" font-size="12" fill="#4a535b">비상정지를 누르면 접점1이 모터 전원을 끊고 접점2가 열려 D9 가 HIGH 가 됩니다. 아두이노는 같은 20V 에서 강압해 써서 보조배터리 저전류 자동 꺼짐을 피합니다.</text>
 </svg>

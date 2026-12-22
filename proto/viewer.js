@@ -560,12 +560,21 @@ export async function start(cfg) {
   // ---------- 구입할 하드웨어 (오른쪽 맨 아래) ----------
   const BUY_KINDS = ['프레임', '기구 부품', '전자 부품'];
   const hwRows = parts.filter(p => BUY_KINDS.includes(p.kind) && p.buy.length);
+  // 대략 가격 (proto/prices.js). 수량 '1식' 처럼 숫자가 아니면 1 로 셈
+  const PRICE = RB.prices || {};
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const qtyN = p => parseInt(p.qty, 10) || 1;
+  const rowCost = p => PRICE[p.id] ? PRICE[p.id].price * qtyN(p) : 0;
+  const priceText = p => { const h = PRICE[p.id]; return h ? won(rowCost(p)) + (h.approx ? ' (어림)' : '') : '조사 전'; };
+  const hwTotal = hwRows.reduce((a, p) => a + rowCost(p), 0);
   function drawHW() {
-    $('hwBox').innerHTML = `<h2>구입할 하드웨어 · ${esc(cfg.title)} (재료·직접 만드는 부품 제외)</h2>
-      <p>이 로봇은 새로 설계한 프로토타입이라 가격은 아직 조사하지 않았습니다. 링크는 쇼핑몰 검색 결과이며 새 창으로 열립니다. 규격을 확인하고 고르세요. 합판·알루미늄 판 가공, 3D 출력 외형은 표에서 뺐습니다.</p>
+    $('hwBox').innerHTML = `<h2>구입할 하드웨어 · ${esc(cfg.title)} (재료·직접 만드는 부품 제외): 약 ${won(hwTotal)}</h2>
+      <p>새로 설계한 프로토타입이라 실제로 사 보기 전의 어림입니다. 가격은 VAT 포함, 2026-12-21 조회입니다. 상품 링크가 있는 것은 고른 상품이고, ‘(어림)’ 은 쇼핑몰 시세로 어림한 값이며 링크는 검색 결과입니다. 합판·알루미늄 판 가공, 3D 출력 외형은 표에서 뺐습니다.</p>
       <div class="tbl"><table><thead><tr><th>부품</th><th>수량</th><th>대략 가격</th><th>구입처</th></tr></thead>
-      <tbody>${hwRows.map(p => `<tr data-parts="${esc(p.id)}"><td>${esc(p.name)}<small>${esc(p.spec)}</small></td><td class="n">${esc(p.qty)}</td><td class="n">조사 전</td><td>${p.buy.slice(0, 2).map(b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.shop)}</a>`).join('<br>')}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>합계</td><td class="n">${hwRows.length}종</td><td class="n">조사 전</td><td></td></tr></tfoot></table></div>`;
+      <tbody>${hwRows.map(p => { const h = PRICE[p.id];
+        const shop = h ? `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.shop)}</a>` : p.buy.slice(0, 2).map(b => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.shop)}</a>`).join('<br>');
+        return `<tr data-parts="${esc(p.id)}"><td>${esc(p.name)}<small>${esc(h ? h.item : p.spec)}</small>${h && h.note ? `<small>${esc(h.note)}</small>` : ''}</td><td class="n">${esc(p.qty)}</td><td class="n">${priceText(p)}</td><td>${shop}</td></tr>`; }).join('')}</tbody>
+      <tfoot><tr><td>합계</td><td class="n">${hwRows.length}종</td><td class="n">약 ${won(hwTotal)}</td><td></td></tr></tfoot></table></div>`;
     markHW();
   }
   function markHW() { for (const tr of $('hwBox').querySelectorAll('tbody tr')) tr.className = selPart && tr.dataset.parts === selPart ? 'on' : ''; }
@@ -584,7 +593,8 @@ export async function start(cfg) {
     $('infoGeomT').hidden = $('infoGeom').hidden = !g;
     $('infoGeom').textContent = g ? geomText(g) : '';
     $('infoNote').textContent = p.note;
-    $('infoPrice').textContent = BUY_KINDS.includes(p.kind) && p.buy.length ? '아직 조사하지 않음 (아래 구입처에서 확인)' : '재료 또는 직접 만드는 부품 (구입 목록 제외)';
+    $('infoPrice').textContent = !(BUY_KINDS.includes(p.kind) && p.buy.length) ? '재료 또는 직접 만드는 부품 (구입 목록 제외)'
+      : PRICE[p.id] ? `${priceText(p)} · ${PRICE[p.id].item} (${PRICE[p.id].shop})` : '아직 조사하지 않음 (아래 구입처에서 확인)';
     const hasBuy = p.buy.length > 0;
     $('infoBuyT').hidden = $('infoBuy').hidden = !hasBuy;
     $('infoBuy').innerHTML = hasBuy ? buyLinks(p) + `<small>‘${esc(p.buyKeyword)}’ 검색 결과로 연결됩니다. 규격을 확인하고 고르세요.</small>` : '';
@@ -762,9 +772,13 @@ export async function start(cfg) {
   $('tl').oninput = e => { if (!run) return; t = dur * e.target.value / 1000; playing = false; $('pp').textContent = '재생'; pose(t); };
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { hidePart(); return; }
-    if (e.target !== document.body) return;
+    // 제작 단계 ←/→: 단계 버튼 등을 누른 뒤(포커스가 버튼에 있어도) 동작. 글자 입력칸·슬라이더에서는 원래 동작
+    const tg = e.target, typing = tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
+    if (st.view === 'build' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !typing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault(); goStage(st.stage + (e.key === 'ArrowRight' ? 1 : -1)); return;
+    }
+    if (tg !== document.body) return;
     if (e.code === 'Space' && st.view === 'putt') { e.preventDefault(); $('pp').click(); }
-    if (st.view === 'build' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); goStage(st.stage + (e.key === 'ArrowRight' ? 1 : -1)); }
   });
   addEventListener('hashchange', () => { const v = location.hash === '#build' ? 'build' : 'putt'; if (v !== st.view) setView(v); });
 
