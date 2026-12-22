@@ -137,3 +137,5 @@ button:disabled{opacity:.45;cursor:not-allowed}
 [hidden]{display:none!important}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}#info.loc{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:40%}}
 @media(max-width:600px){.engines{flex-basis:100%;overflow-x:auto;scrollbar-width:none}.engines a{flex:none;white-space:nowrap}}
+/* 부품 삭제 버튼 (부품 정보 창) */
+#infoDel{margin:6px 0 0 6px}

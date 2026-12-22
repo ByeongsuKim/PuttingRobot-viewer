@@ -65,6 +65,7 @@ function layout(cfg) {
       <p id="infoNote"></p>
       <p class="note" id="infoHint" hidden></p>
       <button id="infoGo"></button>
+      <button id="infoDel" title="이 부품만 화면에서 지웁니다. 제작 단계를 옮기면 다시 보입니다.">삭제 (Delete 키)</button>
     </div>
   </section>
   <aside id="side">
@@ -327,6 +328,8 @@ export async function start(cfg) {
   }
 
   // ---------- 보이기, 강조 ----------
+  // 삭제한 부품 (부품 id). 화면에서만 지우고, 제작 단계를 옮기거나(←/→, 단계 버튼) 화면을 바꾸면 다시 보임
+  const removed = new Set();
   let selPart = null, loc = null;
   const GLOW = new THREE.Color(0xff8a00), SEL = new THREE.Color(0xe8251a), NONE = new THREE.Color(0);
   const glassOf = u => st.look === 'ghost' && (HAS_SHELL ? u.shell : u.kind === '프레임');
@@ -336,6 +339,7 @@ export async function start(cfg) {
       const u = m.userData, mat = m.material;
       let vis = u.shell ? st.look !== 'bare' : true;
       if (b && u.stage > st.stage) vis = false;
+      if (removed.has(u.part)) vis = false;
       m.visible = vis;
       const sel = selPart && u.part === selPart, now = b && u.stage === st.stage && !spot;
       const glass = glassOf(u), fade = spot && !sel, see = phys || glass || fade;
@@ -568,6 +572,7 @@ export async function start(cfg) {
   const goStage = k => {
     k = Math.max(1, Math.min(NST, k));
     const moved = k !== st.stage; st.stage = k; save();
+    removed.clear();         // 단계를 옮기면(화살표·단계 버튼) 삭제한 부품이 다시 보임
     if (moved) clearLoc();
     drawStage();
     const sc = RB.stageCam || {};
@@ -629,11 +634,14 @@ export async function start(cfg) {
     $('info').hidden = false;
     applyVis(); markHW(); syncLists();
   }
+  // 고른 부품만 화면에서 지움 (버튼 또는 Delete 키)
+  function removePart() { if (!selPart) return; removed.add(selPart); hidePart(); }
   function hidePart() { selPart = null; $('info').hidden = true; clearLoc(); applyVis(); markHW(); syncLists(); }
   function goLabel(p) {
     return loc === p.id ? '장착 위치 표시 중' : st.view === 'build' && st.stage === p.stage ? '장착 위치 보기' : `${p.stage}단계로 가서 장착 위치 보기`;
   }
   $('infoX').onclick = hidePart;
+  $('infoDel').onclick = removePart;
 
   // ---------- 전체 부품 목록 ----------
   function drawParts() {
@@ -768,7 +776,7 @@ export async function start(cfg) {
 
   // ---------- 화면 전환 ----------
   function setView(v) {
-    st.view = v; press($('sView'), v);
+    st.view = v; press($('sView'), v); removed.clear();
     const b = v === 'build';
     $('pPutt').hidden = b; $('pBuild').hidden = !b;
     $('hudPutt').hidden = b; $('play').hidden = b; $('hudBuild').hidden = !b; $('tip').hidden = !b || !!loc;
@@ -793,6 +801,10 @@ export async function start(cfg) {
   $('tl').oninput = e => { if (!run) return; t = dur * e.target.value / 1000; playing = false; $('pp').textContent = '재생'; pose(t); };
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { hidePart(); return; }
+    const tg0 = e.target;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selPart && !$('info').hidden && !(tg0.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg0.tagName))) {
+      e.preventDefault(); removePart(); return;
+    }
     // 제작 단계 ←/→: 단계 버튼 등을 누른 뒤(포커스가 버튼에 있어도) 동작. 글자 입력칸·슬라이더에서는 원래 동작
     const tg = e.target, typing = tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
     // 퍼팅 장면에서 ← : 완성 바로 앞 제작 단계(NST-1)로
@@ -847,5 +859,5 @@ export async function start(cfg) {
     renderer.render(scene, camera);
   });
   // 확인용
-  window.__viewer = { st, get run() { return run; }, locatePart, setView, goStage, camera, controls };
+  window.__viewer = { st, get run() { return run; }, locatePart, setView, goStage, camera, controls, removed };
 }

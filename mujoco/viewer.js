@@ -102,6 +102,7 @@ let robot = null, swingRoot = null, ballRoot = null, liftRoot = null, meshes = [
 const isLift = n => /^(lift_arm|lift_hook|e_hook_servo)/.test(n);
 const anchor = new THREE.Vector3(), axis = new THREE.Vector3();
 function build() {
+  removed.clear();   // 샘플·틸트를 바꾸면 다시 보임
   if (robot) { robot.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); scene.remove(robot); }
   const T = DV.tilts[st.tilt];
   robot = new THREE.Group(); swingRoot = new THREE.Group(); ballRoot = new THREE.Group(); liftRoot = new THREE.Group();
@@ -128,6 +129,8 @@ function build() {
 }
 
 // ---------- 보이기, 강조 ----------
+// 삭제한 부품 (부품 id). 화면에서만 지우고, 제작 단계를 옮기거나(←/→, 단계 버튼) 화면을 바꾸면 다시 보임
+const removed = new Set();
 let selPart = null, loc = null;   // loc: 목록에서 골라 장착 위치를 표시 중인 부품
 const GLOW = new THREE.Color(0xff8a00), SEL = new THREE.Color(0xe8251a), NONE = new THREE.Color(0);
 function applyVis() {
@@ -136,6 +139,7 @@ function applyVis() {
     const u = m.userData, shell = u.g.shell;
     let vis = shell ? st.look !== 'bare' : true;
     if (b && u.stage > st.stage) vis = false;
+    if (removed.has(u.part)) vis = false;
     m.visible = vis;
     // 장착 위치를 표시하는 동안에는 고른 부품만 또렷하게, 나머지는 비쳐 보이게
     const sel = selPart && u.part === selPart, now = b && u.stage === st.stage && !spot;
@@ -327,6 +331,7 @@ const STAGE_CAM = PG.stageCam;
 const goStage = k => {
   k = Math.max(1, Math.min(NST, k));
   const moved = k !== st.stage; st.stage = k; save();
+  removed.clear();         // 단계를 옮기면(화살표·단계 버튼) 삭제한 부품이 다시 보임
   if (moved) clearLoc();   // 단계를 옮기면 장착 위치 표시는 끝
   drawStage();
   if (moved && STAGE_CAM[k] && st.cam !== STAGE_CAM[k]) { st.cam = STAGE_CAM[k]; press($('sCam'), st.cam); save(); setCam(); }
@@ -518,6 +523,10 @@ function locatePart(pid) {
   if (matchMedia('(max-width:860px)').matches) view.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
 }
 $('infoX').onclick = hidePart;
+// 고른 부품만 화면에서 지움 (버튼 또는 Delete 키)
+function removePart() { if (!selPart) return; removed.add(selPart); hidePart(); }
+$('infoDel').onclick = removePart;
+window.__viewer.removed = removed;
 
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 let down = null;
@@ -535,7 +544,7 @@ cv.addEventListener('pointerup', e => {
 
 // ---------- 화면 전환 ----------
 function setView(v) {
-  st.view = v; press($('sView'), v);
+  st.view = v; press($('sView'), v); removed.clear();
   const b = v === 'build';
   $('pPutt').hidden = b; $('pBuild').hidden = !b; if ($('stepNav')) $('stepNav').hidden = !b;
   $('hudPutt').hidden = b; $('play').hidden = b; $('hudBuild').hidden = !b; $('tip').hidden = !b;
@@ -572,6 +581,10 @@ $('pp').onclick = () => {
 $('tl').oninput = e => { t = dur * e.target.value / 1000; playing = false; $('pp').textContent = '재생'; pose(t); };
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { hidePart(); return; }
+  const tg0 = e.target;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selPart && !$('info').hidden && !(tg0.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg0.tagName))) {
+    e.preventDefault(); removePart(); return;
+  }
   // 제작 단계 ←/→: 단계 버튼 등을 누른 뒤(포커스가 버튼에 있어도) 동작. 글자 입력칸·슬라이더에서는 원래 동작
   const tg = e.target, typing = tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
   // 퍼팅 장면에서 ← : 완성 바로 앞 제작 단계(NST-1)로

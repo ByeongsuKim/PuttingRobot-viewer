@@ -145,3 +145,5 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .res .ok b{color:#15803d}
 .fig img{background:#fff}
 @media(max-width:600px){.engines{flex-basis:100%;overflow-x:auto;scrollbar-width:none}.engines a{flex:none;white-space:nowrap}}
+/* 부품 삭제 버튼 (부품 정보 창) */
+#infoDel{margin:6px 0 0 6px}
